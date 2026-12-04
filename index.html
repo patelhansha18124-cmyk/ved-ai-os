@@ -4,231 +4,1293 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>VEDRA AI • 4K Neural Omni-Intelligence OS</title>
-  <link rel="stylesheet" href="/assets/styles.css" />
+  <title>VEDRA AI</title>
+  <style>
+    :root {
+      --bg-main: #0b0b0f;
+      --bg-sidebar: #111116;
+      --bg-surface: #18181f;
+      --bg-surface-hover: #22222b;
+      --bg-input: #1c1c24;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-focus: rgba(168, 85, 247, 0.55);
+      --text-primary: #f4f4f6;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #9333ea;
+      --accent-soft: rgba(147, 51, 234, 0.16);
+      --accent-glow: #c084fc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      height: 100dvh;
+      display: flex;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Left Navigation Sidebar (ChatGPT / Gemini Style) */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 14px 12px;
+      transition: transform 0.25s ease;
+      z-index: 40;
+      flex-shrink: 0;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 14px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.4px;
+      color: var(--text-primary);
+    }
+
+    .logo-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #9333ea, #4f46e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .new-chat-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      margin-bottom: 18px;
+    }
+    .new-chat-btn:hover {
+      background: var(--bg-surface-hover);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .nav-section-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 0 10px 8px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .nav-item:hover {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+    .nav-item.active {
+      background: var(--accent-soft);
+      border-color: rgba(168, 85, 247, 0.3);
+      color: #ffffff;
+    }
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+    .nav-item.active svg {
+      color: var(--accent-glow);
+      opacity: 1;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Main Content Stage */
+    .main-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      min-width: 0;
+      position: relative;
+      background: var(--bg-main);
+    }
+
+    .topbar {
+      height: 56px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .model-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .icon-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .icon-pill:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+    .icon-pill.active {
+      background: var(--accent-soft);
+      border-color: rgba(168, 85, 247, 0.45);
+      color: #f3e8ff;
+    }
+
+    /* Views */
+    .view-panel {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .view-panel.active {
+      display: flex;
+    }
+
+    /* Centered Conversation Stream */
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 16px;
+    }
+    .chat-container {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Clean Empty State (Like Gemini / ChatGPT) */
+    .welcome-screen {
+      margin: auto;
+      max-width: 720px;
+      width: 100%;
+      padding: 40px 12px 12px;
+      text-align: center;
+    }
+    .welcome-title {
+      font-size: 1.85rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff 0%, #d8b4fe 60%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    .welcome-sub {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 32px;
+    }
+
+    .prompt-suggestions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      text-align: left;
+    }
+    @media (max-width: 640px) {
+      .prompt-suggestions { grid-template-columns: 1fr; }
+    }
+
+    .suggestion-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .suggestion-card:hover {
+      background: var(--bg-surface-hover);
+      border-color: rgba(168, 85, 247, 0.4);
+    }
+    .suggestion-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .suggestion-head svg {
+      width: 16px;
+      height: 16px;
+      color: var(--accent-glow);
+    }
+    .suggestion-body {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* Message Rows */
+    .msg-row {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .msg-row.user {
+      justify-content: flex-end;
+    }
+    .avatar-ai {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #9333ea, #4f46e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .user-pill {
+      background: var(--bg-surface-hover);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 12px 16px;
+      border-radius: 18px;
+      border-bottom-right-radius: 4px;
+      max-width: 78%;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .ai-content {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.95rem;
+      line-height: 1.68;
+      color: var(--text-primary);
+    }
+    .ai-content p {
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+    }
+
+    /* Code Block Styling */
+    .code-block {
+      margin: 12px 0;
+      background: #07070a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: #13131a;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .code-block pre {
+      padding: 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #e4e4e7;
+    }
+    .mini-action {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .mini-action:hover {
+      background: var(--bg-surface-hover);
+    }
+    .mini-action.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Bottom Floating Composer (ChatGPT / Gemini Pill) */
+    .composer-wrap {
+      padding: 10px 16px 20px;
+      background: var(--bg-main);
+    }
+    .composer-box {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 8px 12px 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.2s ease;
+    }
+    .composer-box:focus-within {
+      border-color: var(--border-focus);
+    }
+    .composer-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      padding: 8px 0;
+    }
+    .composer-input::placeholder {
+      color: var(--text-muted);
+    }
+    .round-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .round-icon-btn:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+    .round-icon-btn.recording {
+      background: #e11d48;
+      color: #fff;
+    }
+    .round-icon-btn.send {
+      background: #ffffff;
+      color: #09090b;
+    }
+    .round-icon-btn.send:hover {
+      background: #e4e4e7;
+    }
+
+    /* Studio Panels (Image, Code IDE, Video) */
+    .studio-container {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .studio-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .studio-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .studio-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .clean-textarea, .clean-select, .clean-input {
+      width: 100%;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .clean-textarea:focus, .clean-select:focus, .clean-input:focus {
+      border-color: var(--border-focus);
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .primary-btn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .primary-btn:hover { opacity: 0.92; }
+    .primary-btn:disabled { opacity: 0.5; cursor: wait; }
+
+    /* Split App IDE */
+    .ide-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .ide-bar {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-sidebar);
+    }
+    .ide-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+    @media (max-width: 768px) {
+      .ide-grid { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    }
+    .ide-editor {
+      width: 100%;
+      height: 100%;
+      background: #07070a;
+      color: #e4e4e7;
+      border: none;
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+    }
+    .ide-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #ffffff;
+    }
+
+    /* Mobile Sidebar Drawer */
+    .overlay-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 35;
+    }
+    @media (max-width: 820px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .overlay-bg.open {
+        display: block;
+      }
+      .menu-toggle {
+        display: flex;
+      }
+    }
+  </style>
 </head>
 <body>
 
-  <!-- 4K Interactive Neural Particle & Warp Engine -->
-  <canvas id="neural-canvas"></canvas>
-  <div class="cyber-grid"></div>
-  <div class="aurora-orb orb-1"></div>
-  <div class="aurora-orb orb-2"></div>
-  <div id="cursor-glow"></div>
+  <div id="sidebar-overlay" class="overlay-bg" onclick="toggleSidebar(false)"></div>
 
-  <!-- Top Command Deck -->
-  <header class="top-deck">
-    <div class="brand-cluster" onclick="triggerShockwave(window.innerWidth/2, 42)">
-      <div class="logo-prism">
-        <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
-          <polygon points="12,14 32,54 52,14 41,14 32,35 23,14" fill="#ffffff" />
-          <polygon points="26,14 32,27 38,14" fill="#38bdf8" />
-          <circle cx="32" cy="9" r="3.5" fill="#c084fc" />
+  <!-- Left Navigation Sidebar -->
+  <aside id="sidebar" class="sidebar">
+    <div class="brand-row">
+      <div class="brand-logo">
+        <div class="logo-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        </div>
+        <span>VEDRA AI</span>
+      </div>
+    </div>
+
+    <button class="new-chat-btn" onclick="resetSession()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      <span>New session</span>
+    </button>
+
+    <div class="nav-section-label">Workspaces</div>
+    <div class="nav-list">
+      <button id="nav-omni" class="nav-item active" onclick="selectView('omni')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
         </svg>
-      </div>
-      <div>
-        <div class="brand-title">VEDRA AI</div>
-        <div class="brand-sub"><span class="pulse-dot"></span>NEURAL OMNI-OS • GLOBAL EDITION</div>
-      </div>
+        <span>Assistant</span>
+      </button>
+
+      <button id="nav-code" class="nav-item" onclick="selectView('code')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+        </svg>
+        <span>App Builder IDE</span>
+      </button>
+
+      <button id="nav-image" class="nav-item" onclick="selectView('image')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+        <span>Image Studio</span>
+      </button>
+
+      <button id="nav-video" class="nav-item" onclick="selectView('video')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="23 7 16 12 23 17 23 7"></polygon>
+          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+        </svg>
+        <span>Video Studio</span>
+      </button>
+
+      <button id="nav-research" class="nav-item" onclick="selectView('research')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="2" y1="12" x2="22" y2="12"></line>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </svg>
+        <span>Web Research</span>
+      </button>
     </div>
 
-    <div class="deck-controls">
-      <button class="cyber-btn pill-btn hide-mobile" onclick="openCmdPalette()" title="Quick Command (Ctrl+K)">⌘K COMMANDS</button>
-      <button id="voice-toggle" class="cyber-btn pill-btn" onclick="toggleVoiceReply()">🔇 VOICE OFF</button>
-      <button class="cyber-btn pill-btn" onclick="newSession()">+ NEW</button>
-    </div>
-  </header>
-
-  <!-- 5-Studio Navigation Dock -->
-  <nav class="studio-dock">
-    <button id="tab-omni" class="cyber-btn nav-tab active" onclick="switchStudio('omni')">
-      <span class="tab-ico">⚡</span><span>OMNI CORE</span>
-    </button>
-    <button id="tab-code" class="cyber-btn nav-tab" onclick="switchStudio('code')">
-      <span class="tab-ico">💻</span><span>APP IDE</span>
-    </button>
-    <button id="tab-image" class="cyber-btn nav-tab" onclick="switchStudio('image')">
-      <span class="tab-ico">🎨</span><span>4K STUDIO</span>
-    </button>
-    <button id="tab-video" class="cyber-btn nav-tab" onclick="switchStudio('video')">
-      <span class="tab-ico">🎬</span><span>VIDEO LAB</span>
-    </button>
-    <button id="tab-research" class="cyber-btn nav-tab" onclick="switchStudio('research')">
-      <span class="tab-ico">🌐</span><span>DEEP INTEL</span>
-    </button>
-  </nav>
-
-  <!-- WORKSPACE 1: OMNI CORE & DEEP INTEL CHAT -->
-  <main id="ws-chat" class="workspace active">
-    <div id="chat-feed" class="feed">
-      <section class="hero-holo">
-        <div class="core-reactor">
-          <div class="ring-outer"></div>
-          <div class="ring-mid"></div>
-          <div class="ring-inner"></div>
-          <div class="core-sphere"></div>
-        </div>
-        <div class="hero-kicker">UNIFIED SUPER-INTELLIGENCE ENGINE</div>
-        <h1>VEDRA AI • BEYOND LIMITS</h1>
-        <p>Architect full-stack web apps in a live split-screen IDE, render 4K visuals stamped with your brand, edit viral videos, and synthesize real-time global intelligence.</p>
-
-        <div class="stats-ribbon">
-          <div class="stat-pill"><strong>4K</strong><span>VISUAL ENGINE</span></div>
-          <div class="stat-pill"><strong>LIVE</strong><span>SANDBOX IDE</span></div>
-          <div class="stat-pill"><strong>24/7</strong><span>MULTI-USER CLOUD</span></div>
-          <div class="stat-pill"><strong>VOICE</strong><span>NEURAL AUDIO</span></div>
-        </div>
-
-        <div class="starter-grid">
-          <div class="cyber-btn starter-card" onclick="launchAppIdePrompt('Build a futuristic 3D-style crypto and AI analytics dashboard with interactive charts, live metrics, and purple neon glassmorphism in single-file HTML')">
-            <span class="s-icon">💻</span>
-            <div class="s-title">FULL-STACK APP IDE</div>
-            <div class="s-desc">Generate complete web apps with live split-screen preview &amp; .ZIP export</div>
-          </div>
-          <div class="cyber-btn starter-card" onclick="switchStudio('image')">
-            <span class="s-icon">🎨</span>
-            <div class="s-title">4K BRANDED STUDIO</div>
-            <div class="s-desc">Ultra-HD renders with clean metadata &amp; official VEDRA AI watermark</div>
-          </div>
-          <div class="cyber-btn starter-card" onclick="switchStudio('video')">
-            <span class="s-icon">🎬</span>
-            <div class="s-title">MOTION &amp; VIDEO LAB</div>
-            <div class="s-desc">Frame-accurate cut-sheets, FFmpeg commands &amp; viral retention scripts</div>
-          </div>
-          <div class="cyber-btn starter-card" onclick="quickPrompt('research', 'Analyze the biggest AI, startup, and technology breakthroughs right now with actionable opportunities')">
-            <span class="s-icon">🌐</span>
-            <div class="s-title">LIVE WEB INTEL</div>
-            <div class="s-desc">Real-time internet search, market strategy &amp; deep synthesis</div>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <div class="command-console">
-      <button id="mic-btn" class="cyber-btn circle-btn" onclick="toggleMic()" title="Neural Voice Input">🎤</button>
-      <div class="console-shell">
-        <span class="console-prefix">VEDRA://</span>
-        <input id="chat-input" class="console-input" type="text" placeholder="Command VEDRA AI to build an app, research, or solve anything..." onkeypress="if(event.key==='Enter') sendChat()" />
-      </div>
-      <button class="cyber-btn circle-btn send-btn" onclick="sendChat()" title="Execute">➤</button>
-    </div>
-  </main>
-
-  <!-- WORKSPACE 2: LIVE SPLIT-SCREEN APP & WEBSITE IDE -->
-  <main id="ws-ide" class="workspace">
-    <div class="ide-toolbar">
-      <div class="ide-left-tools">
-        <span class="ide-badge">⚡ VEDRA LIVE SANDBOX IDE</span>
-        <button class="cyber-btn mini-btn active" id="view-desktop" onclick="setPreviewDevice('desktop')">🖥 Desktop</button>
-        <button class="cyber-btn mini-btn" id="view-mobile" onclick="setPreviewDevice('mobile')">📱 Mobile</button>
-      </div>
-      <div class="ide-right-tools">
-        <button class="cyber-btn mini-btn" onclick="copyIdeCode()">📋 Copy Code</button>
-        <button class="cyber-btn mini-btn accent" onclick="downloadZipProject()">⬇ Export .ZIP</button>
+    <div class="sidebar-footer">
+      <div style="font-size: 0.75rem; color: var(--text-muted); padding: 4px 10px;">
+        VEDRA Omni-Core • Public Cloud
       </div>
     </div>
+  </aside>
 
-    <div class="ide-split">
-      <div class="ide-editor-pane">
-        <div class="pane-header"><span>index.html • LIVE SOURCE</span><span id="code-line-count">0 lines</span></div>
-        <textarea id="ide-code-editor" spellcheck="false" oninput="syncIdePreview()" placeholder="Describe an app below or paste HTML/CSS/JS code here to preview live..."></textarea>
-      </div>
-      <div class="ide-preview-pane">
-        <div class="pane-header"><span>LIVE RENDER VIEWPORT</span><span class="live-indicator">● SANDBOX ACTIVE</span></div>
-        <div class="iframe-stage" id="iframe-stage">
-          <iframe id="ide-iframe" title="VEDRA Live App Preview"></iframe>
+  <!-- Main Workspace -->
+  <div class="main-stage">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar(true)" aria-label="Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div class="model-badge">
+          <span class="status-dot"></span>
+          <span id="header-title">VEDRA 1.0 Omni</span>
         </div>
       </div>
-    </div>
 
-    <div class="command-console">
-      <div class="console-shell">
-        <span class="console-prefix">BUILD://</span>
-        <input id="ide-prompt-input" class="console-input" type="text" placeholder="Describe the website, game, dashboard, or SaaS app to build live..." onkeypress="if(event.key==='Enter') generateIdeApp()" />
-      </div>
-      <button id="ide-build-btn" class="cyber-btn circle-btn send-btn" onclick="generateIdeApp()">⚡</button>
-    </div>
-  </main>
+      <button id="voice-btn" class="icon-pill" onclick="toggleVoice()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+        <span id="voice-label">Voice Off</span>
+      </button>
+    </header>
 
-  <!-- WORKSPACE 3: 4K VISUAL STUDIO & GALLERY -->
-  <main id="ws-image" class="workspace">
-    <div class="studio-scroll">
-      <div class="glass-panel">
-        <div class="panel-title">🎨 VEDRA 4K VISUAL SYNTHESIS ENGINE</div>
-        <p class="panel-sub">Every render strips third-party footprints and stamps your official <strong>VEDRA AI</strong> studio signature.</p>
+    <!-- 1. ASSISTANT & WEB RESEARCH VIEW -->
+    <section id="view-chat" class="view-panel active">
+      <div id="chat-scroll" class="chat-scroll">
+        <div id="chat-container" class="chat-container">
+          <div id="welcome-screen" class="welcome-screen">
+            <h1 class="welcome-title">How can VEDRA AI help you today?</h1>
+            <p class="welcome-sub">Build full-stack web applications, generate branded 4K visuals, plan video edits, or research the web.</p>
 
-        <label class="field-lbl">Visual Prompt</label>
-        <textarea id="img-prompt" rows="3" placeholder="e.g., Futuristic matte-black and neon-purple hypercar in rain-slicked Tokyo cyber street, volumetric raytracing, 8k..."></textarea>
+            <div class="prompt-suggestions">
+              <div class="suggestion-card" onclick="useSuggestion('code', 'Build a modern, responsive SaaS landing page with dark theme and interactive pricing in single-file HTML')">
+                <div class="suggestion-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                  <span>Build a Web Application</span>
+                </div>
+                <div class="suggestion-body">Generate complete frontend &amp; backend code with live preview</div>
+              </div>
 
-        <div class="preset-row">
-          <button class="cyber-btn preset-chip" onclick="setImgPreset('Futuristic AI command center with holographic purple neural core, 8k architectural photography')">🔮 Neural Core</button>
-          <button class="cyber-btn preset-chip" onclick="setImgPreset('Luxury futuristic electric supercar in neon violet rain, reflections, 8k commercial shot')">🏎 Cyber Supercar</button>
-          <button class="cyber-btn preset-chip" onclick="setImgPreset('Minimalist ultra-modern luxury perfume bottle on obsidian glass with purple rim lighting')">💎 Product Shot</button>
-          <button class="cyber-btn preset-chip" onclick="setImgPreset('Next-gen humanoid cybernetic astronaut overlooking a glowing purple nebula, cinematic')">🚀 Sci-Fi Portrait</button>
-        </div>
+              <div class="suggestion-card" onclick="selectView('image')">
+                <div class="suggestion-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                  <span>Generate 4K Visuals</span>
+                </div>
+                <div class="suggestion-body">Create studio-grade renders with VEDRA AI watermark</div>
+              </div>
 
-        <div class="grid-2">
-          <div>
-            <label class="field-lbl">Aspect Ratio</label>
-            <select id="img-ratio">
-              <option value="1:1">1:1 • Square Post</option>
-              <option value="16:9">16:9 • Widescreen 4K</option>
-              <option value="9:16">9:16 • Reels / Wallpaper</option>
-            </select>
+              <div class="suggestion-card" onclick="selectView('video')">
+                <div class="suggestion-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>
+                  <span>Video Editing &amp; Scripts</span>
+                </div>
+                <div class="suggestion-body">Generate cut-sheets, FFmpeg commands, and viral scripts</div>
+              </div>
+
+              <div class="suggestion-card" onclick="useSuggestion('research', 'Summarize the most important global AI and technology developments right now')">
+                <div class="suggestion-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line></svg>
+                  <span>Real-Time Web Research</span>
+                </div>
+                <div class="suggestion-body">Search live web sources and synthesize structured insights</div>
+              </div>
+            </div>
           </div>
-          <div>
-            <label class="field-lbl">Render Engine</label>
-            <select id="img-style">
-              <option value="4K Photorealistic">4K Photorealistic</option>
-              <option value="3D Unreal Engine 5 Render">Unreal Engine 5 3D</option>
-              <option value="Cyberpunk Neon Concept">Cyberpunk Neon</option>
-              <option value="Luxury Commercial Product Shot">Luxury Commercial</option>
-            </select>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="composer-box">
+          <input id="chat-input" class="composer-input" type="text" placeholder="Message VEDRA AI..." autocomplete="off" />
+          <button id="mic-btn" class="round-icon-btn" onclick="toggleMic()" title="Voice input">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+          </button>
+          <button id="send-btn" class="round-icon-btn send" onclick="sendMessage()" title="Send message">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. APP BUILDER LIVE IDE VIEW -->
+    <section id="view-code" class="view-panel">
+      <div class="ide-wrap">
+        <div class="ide-bar">
+          <span style="font-size:0.82rem; font-weight:600; color:var(--text-secondary);">Live Code &amp; Preview Sandbox</span>
+          <div style="display:flex; gap:8px;">
+            <button class="mini-action" onclick="copyIdeCode()">Copy HTML</button>
+            <button class="mini-action primary" onclick="exportZip()">Download .ZIP</button>
           </div>
         </div>
-
-        <button id="gen-img-btn" class="cyber-btn cta-btn" onclick="generateImage()">✨ RENDER 4K VISUAL WITH VEDRA AI</button>
-
-        <div id="img-result" class="render-stage"></div>
+        <div class="ide-grid">
+          <textarea id="ide-editor" class="ide-editor" spellcheck="false" oninput="updateLiveFrame()"></textarea>
+          <iframe id="ide-frame" class="ide-frame" title="Live Preview"></iframe>
+        </div>
+        <div class="composer-wrap" style="border-top:1px solid var(--border);">
+          <div class="composer-box">
+            <input id="ide-input" class="composer-input" type="text" placeholder="Describe the website or app you want VEDRA AI to build..." autocomplete="off" />
+            <button id="ide-send-btn" class="round-icon-btn send" onclick="buildAppInIde()" title="Generate App">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </div>
+        </div>
       </div>
+    </section>
 
-      <div id="gallery-section" class="glass-panel" style="display:none;">
-        <div class="panel-title">🖼 YOUR VEDRA STUDIO GALLERY</div>
-        <div id="studio-gallery" class="gallery-grid"></div>
+    <!-- 3. IMAGE STUDIO VIEW -->
+    <section id="view-image" class="view-panel">
+      <div class="studio-container">
+        <div class="studio-card">
+          <div class="studio-title">VEDRA Image Studio</div>
+          <p class="studio-desc">Generate high-resolution images stamped with your official VEDRA AI studio watermark.</p>
+
+          <label class="field-label">Prompt</label>
+          <textarea id="img-prompt" class="clean-textarea" rows="3" placeholder="Describe the image you want to generate..."></textarea>
+
+          <div class="two-col">
+            <div>
+              <label class="field-label">Aspect Ratio</label>
+              <select id="img-ratio" class="clean-select">
+                <option value="1:1">1:1 (Square)</option>
+                <option value="16:9">16:9 (Widescreen)</option>
+                <option value="9:16">9:16 (Vertical)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Style</label>
+              <select id="img-style" class="clean-select">
+                <option value="4K Photorealistic">4K Photorealistic</option>
+                <option value="3D Studio Render">3D Studio Render</option>
+                <option value="Minimalist Product Photography">Product Photography</option>
+                <option value="Cinematic Concept Art">Cinematic Concept</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="gen-img-btn" class="primary-btn" onclick="generateStudioImage()">Generate Image</button>
+          <div id="img-output" style="margin-top:20px; text-align:center;"></div>
+        </div>
       </div>
-    </div>
-  </main>
+    </section>
 
-  <!-- WORKSPACE 4: VIDEO & MOTION LAB -->
-  <main id="ws-video" class="workspace">
-    <div class="studio-scroll">
-      <div class="glass-panel">
-        <div class="panel-title">🎬 VEDRA MOTION &amp; VIDEO DIRECTOR</div>
-        <p class="panel-sub">Upload a video clip for frame-accurate editing timelines &amp; FFmpeg commands, or generate a viral video production blueprint.</p>
+    <!-- 4. VIDEO STUDIO VIEW -->
+    <section id="view-video" class="view-panel">
+      <div class="studio-container">
+        <div class="studio-card">
+          <div class="studio-title">VEDRA Video Studio</div>
+          <p class="studio-desc">Upload a video clip or describe your concept to generate a frame-accurate edit timeline, FFmpeg commands, and script.</p>
 
-        <label class="field-lbl">Source Video Clip (Optional)</label>
-        <input id="vid-file" type="file" accept="video/*" class="file-box" />
+          <label class="field-label">Source Video (Optional)</label>
+          <input id="vid-file" type="file" accept="video/*" class="clean-input" style="margin-bottom:12px;" />
 
-        <label class="field-lbl">Directing / Editing Instructions</label>
-        <textarea id="vid-prompt" rows="3" placeholder="e.g., Turn this into a high-retention 30-second vertical reel with punch-in zoom cuts every 2.5s, neon captions, bass drop transitions, and viral hook..."></textarea>
+          <label class="field-label">Editing or Production Instructions</label>
+          <textarea id="vid-prompt" class="clean-textarea" rows="3" placeholder="e.g., Create a 30-second high-retention vertical reel cut-sheet with dynamic zoom cuts and captions..."></textarea>
 
-        <button id="gen-vid-btn" class="cyber-btn cta-btn" onclick="runVideoStudio()">🎬 GENERATE CUT-SHEET &amp; EDIT PIPELINE</button>
-
-        <div id="vid-result" class="video-output"></div>
+          <button id="gen-vid-btn" class="primary-btn" onclick="generateVideoPlan()">Generate Edit Plan</button>
+          <div id="vid-output" style="margin-top:18px; white-space:pre-wrap; font-size:0.9rem; line-height:1.6; color:var(--text-primary);"></div>
+        </div>
       </div>
-    </div>
-  </main>
-
-  <!-- COMMAND PALETTE MODAL (Ctrl + K) -->
-  <div id="cmd-modal" class="modal-backdrop" onclick="if(event.target===this) closeCmdPalette()">
-    <div class="cmd-box">
-      <input id="cmd-search" type="text" placeholder="Type a command or jump to studio..." oninput="filterCommands(this.value)" />
-      <div id="cmd-list" class="cmd-list"></div>
-    </div>
+    </section>
   </div>
 
   <audio id="tts-player" playsinline></audio>
-  <script src="/assets/engine.js"></script>
+
+  <script>
+    let activeMode = "omni";
+    let chatHistory = [];
+    let voiceEnabled = false;
+
+    const STARTER_HTML = `<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { margin:0; height:100vh; display:flex; align-items:center; justify-content:center;
+         background:#0b0b0f; color:#f4f4f6; font-family:system-ui,sans-serif; }
+  .box { padding:32px; border:1px solid rgba(255,255,255,0.1); border-radius:16px;
+         background:#14141b; text-align:center; max-width:380px; }
+  h2 { margin:0 0 8px; font-size:1.25rem; }
+  p { margin:0; font-size:0.88rem; color:#a1a1aa; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <h2>VEDRA Live Preview</h2>
+    <p>Describe any website or app below to generate and preview it live.</p>
+  </div>
+</body>
+</html>`;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const editor = document.getElementById("ide-editor");
+      if (editor) {
+        editor.value = STARTER_HTML;
+        updateLiveFrame();
+      }
+
+      const chatInput = document.getElementById("chat-input");
+      if (chatInput) {
+        chatInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+          }
+        });
+      }
+
+      const ideInput = document.getElementById("ide-input");
+      if (ideInput) {
+        ideInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            buildAppInIde();
+          }
+        });
+      }
+    });
+
+    function toggleSidebar(open) {
+      document.getElementById("sidebar").classList.toggle("open", open);
+      document.getElementById("sidebar-overlay").classList.toggle("open", open);
+    }
+
+    function selectView(view) {
+      toggleSidebar(false);
+      document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+      const navEl = document.getElementById("nav-" + view);
+      if (navEl) navEl.classList.add("active");
+
+      document.querySelectorAll(".view-panel").forEach(el => el.classList.remove("active"));
+
+      const titleEl = document.getElementById("header-title");
+      if (view === "code") {
+        document.getElementById("view-code").classList.add("active");
+        titleEl.textContent = "VEDRA App Builder";
+      } else if (view === "image") {
+        document.getElementById("view-image").classList.add("active");
+        titleEl.textContent = "VEDRA Image Studio";
+      } else if (view === "video") {
+        document.getElementById("view-video").classList.add("active");
+        titleEl.textContent = "VEDRA Video Studio";
+      } else {
+        activeMode = view; // 'omni' or 'research'
+        document.getElementById("view-chat").classList.add("active");
+        titleEl.textContent = view === "research" ? "VEDRA Web Research" : "VEDRA 1.0 Omni";
+        document.getElementById("chat-input").placeholder =
+          view === "research" ? "Search and analyze the live web..." : "Message VEDRA AI...";
+      }
+    }
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      document.getElementById("voice-btn").classList.toggle("active", voiceEnabled);
+      document.getElementById("voice-label").textContent = voiceEnabled ? "Voice On" : "Voice Off";
+    }
+
+    function resetSession() {
+      chatHistory = [];
+      const container = document.getElementById("chat-container");
+      container.innerHTML = `
+        <div id="welcome-screen" class="welcome-screen">
+          <h1 class="welcome-title">How can VEDRA AI help you today?</h1>
+          <p class="welcome-sub">New session started. Ask anything, build an app, or generate visuals.</p>
+        </div>`;
+      toggleSidebar(false);
+    }
+
+    function useSuggestion(mode, text) {
+      if (mode === "code") {
+        selectView("code");
+        document.getElementById("ide-input").value = text;
+        buildAppInIde();
+      } else {
+        selectView(mode);
+        document.getElementById("chat-input").value = text;
+        sendMessage();
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function extractHtmlCode(text) {
+      const match = text.match(/```html\s*([\s\S]*?)```/i) || text.match(/```\s*(<!DOCTYPE html[\s\S]*?)```/i);
+      return match ? match[1].trim() : null;
+    }
+
+    function formatReply(text) {
+      const segments = text.split(/(```[\s\S]*?```)/g);
+      return segments.map(seg => {
+        if (seg.startsWith("```") && seg.endsWith("```")) {
+          const lines = seg.slice(3, -3).split("\n");
+          const lang = (lines[0] || "code").trim();
+          const code = lines.slice(1).join("\n").trim();
+          const encoded = encodeURIComponent(code);
+          return `
+            <div class="code-block">
+              <div class="code-header">
+                <span>${escapeHtml(lang)}</span>
+                <button class="mini-action" onclick="copyText('${encoded}')">Copy</button>
+              </div>
+              <pre>${escapeHtml(code)}</pre>
+            </div>`;
+        }
+        return `<p>${escapeHtml(seg).replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")}</p>`;
+      }).join("");
+    }
+
+    function copyText(encoded) {
+      navigator.clipboard.writeText(decodeURIComponent(encoded));
+    }
+
+    function appendMessage(role, text) {
+      const welcome = document.getElementById("welcome-screen");
+      if (welcome) welcome.remove();
+
+      const container = document.getElementById("chat-container");
+      const row = document.createElement("div");
+      row.className = "msg-row " + role;
+
+      if (role === "user") {
+        row.innerHTML = `<div class="user-pill">${escapeHtml(text)}</div>`;
+      } else {
+        const htmlCode = extractHtmlCode(text);
+        let actions = "";
+        if (htmlCode) {
+          document.getElementById("ide-editor").value = htmlCode;
+          updateLiveFrame();
+          actions = `
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <button class="mini-action primary" onclick="selectView('code')">Open in Live IDE</button>
+              <button class="mini-action" onclick="exportZip()">Download .ZIP</button>
+            </div>`;
+        }
+        row.innerHTML = `
+          <div class="avatar-ai">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+            </svg>
+          </div>
+          <div class="ai-content">
+            ${formatReply(text)}
+            ${actions}
+          </div>`;
+      }
+
+      container.appendChild(row);
+      const scrollBox = document.getElementById("chat-scroll");
+      scrollBox.scrollTop = scrollBox.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("chat-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = "";
+      appendMessage("user", text);
+      chatHistory.push({ role: "user", content: text });
+
+      const container = document.getElementById("chat-container");
+      const thinking = document.createElement("div");
+      thinking.className = "msg-row ai";
+      thinking.innerHTML = `
+        <div class="avatar-ai">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+          </svg>
+        </div>
+        <div class="ai-content" style="color:var(--text-secondary);">Thinking...</div>`;
+      container.appendChild(thinking);
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: text,
+            mode: activeMode,
+            history: chatHistory,
+            voice_enabled: voiceEnabled
+          })
+        });
+        const data = await res.json();
+        thinking.remove();
+
+        if (!res.ok) throw new Error(data.detail || "Server error");
+
+        appendMessage("ai", data.reply);
+        chatHistory.push({ role: "assistant", content: data.reply });
+
+        if (voiceEnabled && data.audio_url) {
+          const player = document.getElementById("tts-player");
+          player.src = data.audio_url;
+          player.play().catch(() => {});
+        }
+      } catch (err) {
+        thinking.remove();
+        appendMessage("ai", "Error: " + err.message);
+      }
+    }
+
+    /* Live IDE Functions */
+    function updateLiveFrame() {
+      const code = document.getElementById("ide-editor").value;
+      document.getElementById("ide-frame").srcdoc = code;
+    }
+
+    function copyIdeCode() {
+      navigator.clipboard.writeText(document.getElementById("ide-editor").value);
+    }
+
+    async function buildAppInIde() {
+      const input = document.getElementById("ide-input");
+      const prompt = input.value.trim();
+      if (!prompt) return;
+
+      const btn = document.getElementById("ide-send-btn");
+      const editor = document.getElementById("ide-editor");
+      btn.disabled = true;
+      editor.value = "<!-- Generating application code... -->";
+      updateLiveFrame();
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: prompt,
+            mode: "code",
+            history: [],
+            voice_enabled: false
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Build failed");
+
+        const html = extractHtmlCode(data.reply) || data.reply;
+        editor.value = html;
+        updateLiveFrame();
+        input.value = "";
+      } catch (err) {
+        editor.value = "<!-- Error: " + err.message + " -->";
+        updateLiveFrame();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function exportZip() {
+      const code = document.getElementById("ide-editor").value;
+      const res = await fetch("/api/export-zip", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          project_name: "vedra-ai-app",
+          code: code,
+          filename: "index.html"
+        })
+      });
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "vedra-ai-app.zip";
+      a.click();
+    }
+
+    /* Image Studio */
+    async function generateStudioImage() {
+      const prompt = document.getElementById("img-prompt").value.trim();
+      if (!prompt) return;
+
+      const btn = document.getElementById("gen-img-btn");
+      const out = document.getElementById("img-output");
+      btn.disabled = true;
+      btn.textContent = "Generating...";
+      out.innerHTML = `<p style="color:var(--text-secondary); font-size:0.88rem;">Rendering image and applying VEDRA AI watermark...</p>`;
+
+      try {
+        const res = await fetch("/api/generate-image", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt: prompt,
+            aspect_ratio: document.getElementById("img-ratio").value,
+            style: document.getElementById("img-style").value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Image generation failed");
+
+        out.innerHTML = `
+          <img src="${data.image_url}" alt="VEDRA AI Render" style="max-width:100%; max-height:460px; border-radius:12px; border:1px solid var(--border);" />
+          <div style="margin-top:12px;">
+            <a href="${data.image_url}" download="${data.filename}" class="mini-action primary" style="text-decoration:none;">Download Image</a>
+          </div>`;
+      } catch (err) {
+        out.innerHTML = `<p style="color:#f87171; font-size:0.88rem;">${err.message}</p>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Image";
+      }
+    }
+
+    /* Video Studio */
+    async function generateVideoPlan() {
+      const instructions = document.getElementById("vid-prompt").value.trim();
+      if (!instructions) return;
+
+      const btn = document.getElementById("gen-vid-btn");
+      const out = document.getElementById("vid-output");
+      const fileInput = document.getElementById("vid-file");
+      btn.disabled = true;
+      btn.textContent = "Generating...";
+      out.textContent = "Building edit timeline and script...";
+
+      try {
+        const fd = new FormData();
+        fd.append("instructions", instructions);
+        if (fileInput.files[0]) fd.append("file", fileInput.files[0]);
+
+        const res = await fetch("/api/video-edit-plan", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Video studio error");
+        out.textContent = data.plan;
+      } catch (err) {
+        out.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Edit Plan";
+      }
+    }
+
+    /* Voice Input */
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+
+    async function toggleMic() {
+      const btn = document.getElementById("mic-btn");
+      if (isRecording && mediaRecorder) {
+        mediaRecorder.stop();
+        isRecording = false;
+        btn.classList.remove("recording");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          const fd = new FormData();
+          fd.append("audio", blob, "voice.webm");
+          const res = await fetch("/api/voice-transcribe", { method: "POST", body: fd });
+          const data = await res.json();
+          if (data.text) {
+            document.getElementById("chat-input").value = data.text;
+            sendMessage();
+          }
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        btn.classList.add("recording");
+      } catch (e) {
+        alert("Microphone access is required for voice input.");
+      }
+    }
+  </script>
 </body>
 </html>
