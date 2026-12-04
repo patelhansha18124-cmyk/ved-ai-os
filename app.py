@@ -1,28 +1,20 @@
 import os
+import io
 import re
 import time
-import sqlite3
-import sys
-from unittest.mock import MagicMock
-
-try:
-    import pygame
-    pygame.mixer.init()
-except Exception:
-    sys.modules["pygame"] = MagicMock()
-
-from fastapi import FastAPI, HTTPException, BackgroundTasks, UploadFile, File, Form
-from fastapi.responses import HTMLResponse, FileResponse
+import base64
+import zipfile
+from typing import Optional
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form
+from fastapi.responses import HTMLResponse, FileResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-
-import memory
-import jarvis
-import athena
-import oracle
+from ddgs import DDGS
+from PIL import Image, ImageDraw, ImageFont
+import edge_tts
 
 load_dotenv()
 api_key = os.getenv("GEMINI_API_KEY")
@@ -30,9 +22,8 @@ if not api_key:
     raise RuntimeError("GEMINI_API_KEY missing in environment variables!")
 
 client = genai.Client(api_key=api_key)
-memory.init_db()
 
-app = FastAPI(title="VED AI • Neural Audio OS")
+app = FastAPI(title="VEDRA AI • Global Omni-Intelligence Platform")
 
 app.add_middleware(
     CORSMiddleware,
@@ -41,305 +32,310 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-AUDIO_DIR = "static_audio"
-os.makedirs(AUDIO_DIR, exist_ok=True)
+MEDIA_DIR = "static_media"
+os.makedirs(MEDIA_DIR, exist_ok=True)
 
-last_active_agent = "JARVIS"
-prepared_briefings = {
-    "JARVIS": "",
-    "ATHENA": "",
-    "ORACLE": ""
-}
+VEDRA_SYSTEM_PROMPT = """
+You are VEDRA AI — an elite, world-class Omni-Intelligence Platform engineered to solve any task on Earth.
+CAPABILITIES:
+1. Full-Stack Software Architect: Build complete, production-ready websites, web apps, frontends (HTML/CSS/JS/React), backends (Python/FastAPI/Node), APIs, and databases with zero placeholders.
+2. Creative & Media Director: Generate 4K visual concepts, video editing workflows, cinematic scripts, and viral content.
+3. Deep Research & Strategy: Analyze live web intelligence, business models, finance, and academics with crystal clarity.
+4. Multilingual Mastery: Respond naturally in the exact language/style the user uses (English, Hinglish, Hindi, Gujarati, etc.).
 
-class ChatRequest(BaseModel):
+RULES:
+- Never mention Gemini, Google, or underlying third-party models. You are VEDRA AI.
+- Deliver complete, high-impact, structured, and immediately usable outputs.
+- When building a website or app, provide clean, self-contained runnable code inside ```html or ```python blocks so the user can live-preview or download it immediately.
+"""
+
+class OmniChatRequest(BaseModel):
     message: str
-    voice_enabled: bool = True
+    mode: str = "omni"          # omni | code | video | research
+    history: list = []          # Per-user browser session history
+    voice_enabled: bool = False
 
-class NewTaskRequest(BaseModel):
-    task: str
-    due: str = "Today"
+class ImageGenRequest(BaseModel):
+    prompt: str
+    aspect_ratio: str = "1:1"
+    style: str = "4K Photorealistic"
 
-# Phonetic spelling fixer (agar voice-to-text mein naam thoda galat type ho jaye)
-def fix_agent_phonetics(text: str) -> str:
-    t = text
-    t = re.sub(r'\b(jarvish|jarves|service|javed|jarvis)\b', 'Jarvis', t, flags=re.IGNORECASE)
-    t = re.sub(r'\b(atheena|athina|ethena|hasina|athena)\b', 'Athena', t, flags=re.IGNORECASE)
-    t = re.sub(r'\b(aurekal|orekal|oracal|are kal|oracle)\b', 'Oracle', t, flags=re.IGNORECASE)
-    return t
+class PackageCodeRequest(BaseModel):
+    project_name: str = "vedra-project"
+    code: str
+    filename: str = "index.html"
 
-def check_only_name_call(text: str):
-    clean = re.sub(r'[^\w\s]', '', text).strip().lower()
-    jarvis_calls = {"jarvis", "hey jarvis", "hi jarvis", "hello jarvis", "jarvis suno", "jarvis bhai", "ઓય જાર્વિસ", "જાર્વિસ"}
-    athena_calls = {"athena", "hey athena", "hi athena", "hello athena", "athena suno", "એથેના"}
-    oracle_calls = {"oracle", "hey oracle", "hi oracle", "hello oracle", "oracle suno", "ઓરેકલ"}
-
-    if clean in jarvis_calls:
-        return "JARVIS"
-    if clean in athena_calls:
-        return "ATHENA"
-    if clean in oracle_calls:
-        return "ORACLE"
-    return None
-
-def fast_human_router(user_msg: str, current_agent: str):
-    msg = user_msg.strip().lower()
-
-    if re.match(r'^(hey\s+|hi\s+|hello\s+|bro\s+|oy\s+)?jarvis\b', msg):
-        return "JARVIS"
-    if re.match(r'^(hey\s+|hi\s+|hello\s+|bro\s+|oy\s+)?athena\b', msg):
-        return "ATHENA"
-    if re.match(r'^(hey\s+|hi\s+|hello\s+|bro\s+|oy\s+)?oracle\b', msg):
-        return "ORACLE"
-
-    has_jarvis = bool(re.search(r'\bjarvis\b', msg))
-    has_athena = bool(re.search(r'\bathena\b', msg))
-    has_oracle = bool(re.search(r'\boracle\b', msg))
-
-    if sum([has_jarvis, has_athena, has_oracle]) == 1:
-        if has_jarvis: return "JARVIS"
-        if has_athena: return "ATHENA"
-        if has_oracle: return "ORACLE"
-
-    if any(w in msg for w in ["workout", "exercise", "biceps", "triceps", "back", "chest", "legs", "abs", "pushup", "squat", "set", "reps", "gym"]):
-        return "ATHENA"
-    if any(w in msg for w in ["news", "khabar", "research", "politics", "bjp", "market", "economy", "headline"]):
-        return "ORACLE"
-    if any(w in msg for w in ["task", "schedule", "plan", "reminder", "meeting", "time"]):
-        return "JARVIS"
-
-    return current_agent
-
-def detect_prep_request(speaker: str, user_msg: str):
-    msg = user_msg.lower()
-    prep_triggers = ["rakh", "ready", "taiyar", "find karke", "dhundh ke", "dhund ke", "banake", "prepare", "baad me", "baad mein", "tab tak"]
-    return any(t in msg for t in prep_triggers)
-
-def background_prepare_task(agent_name: str, user_msg: str):
-    global prepared_briefings
-    try:
-        if agent_name == "ORACLE":
-            live_data = oracle.search_live_web(user_msg)
-            prepared_briefings["ORACLE"] = live_data
-            memory.save_memory_fact(f"Oracle pre-fetched news for: {user_msg}", category="research", added_by="ORACLE")
-        elif agent_name == "ATHENA":
-            prepared_briefings["ATHENA"] = f"User requested workout preparation: {user_msg}"
-            memory.save_memory_fact(f"Athena prepared workout: {user_msg}", category="fitness", added_by="ATHENA")
-        elif agent_name == "JARVIS":
-            prepared_briefings["JARVIS"] = f"User requested task/plan prep: {user_msg}"
-    except Exception as e:
-        print(f"Background prep error: {e}")
-
-def ask_agent_fast(agent_name: str, user_msg: str, is_prep_only: bool = False):
-    global prepared_briefings
-    recent = memory.get_recent_chats(limit=6)
-    history_str = "\n".join([f"{asst} ({r}): {msg}" for asst, r, msg in recent])
-
-    if is_prep_only:
-        if agent_name == "ORACLE":
-            return "ठीक है Sir, मैं live news scan करके ready रखता हूँ। आप बात कर लीजिए।"
-        elif agent_name == "ATHENA":
-            return "जी Sir, मैं आपका workout plan ready रखती हूँ। आप आराम से बात कर लीजिए।"
-        else:
-            return "जी Sir, मैंने note कर लिया है और ready रखता हूँ।"
-
-    saved_prep = prepared_briefings.get(agent_name, "")
-    prep_context = ""
-    if saved_prep:
-        prep_context = f"\n[PREVIOUSLY PREPARED DATA IN BACKGROUND]:\n{saved_prep}\n(Use this prepared data immediately to answer Sir's request!)\n"
-        prepared_briefings[agent_name] = ""
-
-    if agent_name == "JARVIS":
-        prompt = f"Recent chat:\n{history_str}{prep_context}\nUser: {user_msg}"
-        res = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=jarvis.get_jarvis_instructions(),
-                temperature=0.65,
-                max_output_tokens=140
-            )
-        )
-        return jarvis.process_response_and_memory(res.text)
-
-    elif agent_name == "ATHENA":
-        prompt = f"Recent chat:\n{history_str}{prep_context}\nUser: {user_msg}"
-        res = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=athena.get_athena_instructions(),
-                temperature=0.65,
-                max_output_tokens=140
-            )
-        )
-        return athena.process_athena_response(res.text)
-
-    elif agent_name == "ORACLE":
-        live_data = saved_prep if saved_prep else oracle.search_live_web(user_msg)
-        prompt = f"Recent chat:\n{history_str}\n\nLIVE INTERNET DATA:\n{live_data}\n\nUser: {user_msg}"
-        res = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=oracle.get_oracle_instructions(),
-                temperature=0.55,
-                max_output_tokens=140
-            )
-        )
-        return oracle.process_oracle_response(res.text)
-
-async def create_agent_audio(agent_name: str, text: str) -> str:
+def cleanup_old_media():
     files = sorted(
-        [os.path.join(AUDIO_DIR, f) for f in os.listdir(AUDIO_DIR)],
+        [os.path.join(MEDIA_DIR, f) for f in os.listdir(MEDIA_DIR)],
         key=os.path.getmtime
     )
-    for old_f in files[:-20]:
+    for old_f in files[:-40]:
         try:
             os.remove(old_f)
         except Exception:
             pass
 
-    filename = f"{agent_name.lower()}_{int(time.time() * 1000)}.mp3"
-    filepath = os.path.join(AUDIO_DIR, filename)
+def search_live_web(query: str) -> str:
+    try:
+        results = DDGS().text(query, max_results=4)
+        if not results:
+            return ""
+        snippets = [f"- {r.get('title', '')}: {r.get('body', '')}" for r in results]
+        return "\n".join(snippets)
+    except Exception:
+        return ""
 
-    if agent_name == "JARVIS":
-        await jarvis.generate_speech(text, filepath)
-    elif agent_name == "ATHENA":
-        await athena.generate_speech(text, filepath)
-    elif agent_name == "ORACLE":
-        await oracle.generate_speech(text, filepath)
+def apply_vedra_watermark(image_bytes: bytes) -> bytes:
+    """Strips any third-party metadata and stamps an official VEDRA AI studio badge."""
+    img = Image.open(io.BytesIO(image_bytes)).convert("RGBA")
+    w, h = img.size
 
-    return f"/audio/{filename}"
+    overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
 
-async def process_user_text(raw_msg: str, voice_enabled: bool, background_tasks: BackgroundTasks):
-    global last_active_agent
-    user_msg = fix_agent_phonetics(raw_msg.strip())
-
-    called_agent = check_only_name_call(user_msg)
-    if called_agent:
-        last_active_agent = called_agent
-        quick_reply = "Yes Sir, बोलिए?" if called_agent == "ORACLE" else "जी Sir, बोलिए?"
-        memory.save_chat(called_agent, "User", user_msg)
-        memory.save_chat(called_agent, called_agent, quick_reply)
-
-        audio_url = None
-        if voice_enabled:
-            try:
-                audio_url = await create_agent_audio(called_agent, quick_reply)
-            except Exception as e:
-                print(f"Audio error: {e}")
-
-        return {
-            "transcript": user_msg,
-            "responses": [{"agent": called_agent, "text": quick_reply, "audio_url": audio_url}]
-        }
-
-    speaker = fast_human_router(user_msg, last_active_agent)
-    is_prep_only = detect_prep_request(speaker, user_msg)
-
-    if is_prep_only:
-        background_tasks.add_task(background_prepare_task, speaker, user_msg)
-
-    memory.save_chat("TEAM", "User", user_msg)
-    reply = ask_agent_fast(speaker, user_msg, is_prep_only=is_prep_only)
-    memory.save_chat(speaker, speaker, reply)
-
-    audio_url = None
-    if voice_enabled:
+    badge_text = "VEDRA AI"
+    font_size = max(18, int(w * 0.024))
+    try:
+        font = ImageFont.truetype("arialbd.ttf", font_size)
+    except Exception:
         try:
-            audio_url = await create_agent_audio(speaker, reply)
-        except Exception as e:
-            print(f"Audio error: {e}")
+            font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", font_size)
+        except Exception:
+            font = ImageFont.load_default()
 
-    last_active_agent = speaker
+    bbox = draw.textbbox((0, 0), badge_text, font=font)
+    tw = bbox[2] - bbox[0]
+    th = bbox[3] - bbox[1]
 
-    return {
-        "transcript": user_msg,
-        "responses": [{"agent": speaker, "text": reply, "audio_url": audio_url}]
-    }
+    pad_x = int(font_size * 0.75)
+    pad_y = int(font_size * 0.45)
+    margin = int(w * 0.025)
+
+    box_w = tw + pad_x * 2
+    box_h = th + pad_y * 2
+    x1 = w - box_w - margin
+    y1 = h - box_h - margin
+    x2 = w - margin
+    y2 = h - margin
+
+    # Sleek dark glass pill with neon purple border
+    draw.rounded_rectangle(
+        [x1, y1, x2, y2],
+        radius=int(box_h * 0.45),
+        fill=(10, 6, 24, 195),
+        outline=(192, 132, 252, 235),
+        width=max(2, int(w * 0.0025))
+    )
+
+    # Neon accent dot
+    dot_r = max(3, int(font_size * 0.18))
+    draw.ellipse(
+        [x1 + pad_x * 0.55 - dot_r, (y1 + y2) // 2 - dot_r, x1 + pad_x * 0.55 + dot_r, (y1 + y2) // 2 + dot_r],
+        fill=(192, 132, 252, 255)
+    )
+
+    draw.text(
+        (x1 + pad_x * 1.15, y1 + pad_y * 0.82),
+        badge_text,
+        font=font,
+        fill=(248, 250, 252, 245)
+    )
+
+    watermarked = Image.alpha_composite(img, overlay).convert("RGB")
+    out_buf = io.BytesIO()
+    # Save clean PNG without any external EXIF metadata
+    watermarked.save(out_buf, format="PNG", optimize=True)
+    return out_buf.getvalue()
+
+async def synthesize_vedra_voice(text: str, filepath: str):
+    clean_text = re.sub(r'```[\s\S]*?```', ' Code block generated on screen. ', text)
+    clean_text = re.sub(r'[#*`_>]', '', clean_text).strip()
+    if len(clean_text) > 450:
+        clean_text = clean_text[:450] + "..."
+    if not clean_text:
+        clean_text = "Task completed."
+    communicate = edge_tts.Communicate(clean_text, "en-IN-PrabhatNeural", rate="+10%")
+    await communicate.save(filepath)
 
 @app.get("/", response_class=HTMLResponse)
-async def serve_ui():
+async def serve_platform():
     with open("index.html", "r", encoding="utf-8") as f:
         return f.read()
 
-@app.get("/audio/{filename}")
-async def get_audio(filename: str):
-    filepath = os.path.join(AUDIO_DIR, filename)
+@app.get("/media/{filename}")
+async def get_media(filename: str):
+    filepath = os.path.join(MEDIA_DIR, filename)
     if not os.path.exists(filepath):
-        raise HTTPException(status_code=404, detail="Audio not found")
-    return FileResponse(filepath, media_type="audio/mpeg")
+        raise HTTPException(status_code=404, detail="Media not found")
+    return FileResponse(filepath)
 
-@app.get("/status")
-async def get_status():
-    current_time, period = jarvis.get_indian_time_info()
-    return {
-        "time": current_time,
-        "period": period,
-        "active_agent": last_active_agent,
-        "memories": [{"category": c, "fact": f} for c, f in memory.get_all_memories()],
-        "tasks": [{"id": tid, "task": t, "due": due} for tid, t, due in memory.get_pending_tasks()],
-        "workouts": [{"date": d, "summary": s, "duration": dur, "notes": n} for d, s, dur, n in memory.get_recent_workouts()]
+@app.post("/api/chat")
+async def omni_chat(req: OmniChatRequest):
+    user_msg = req.message.strip()
+    if not user_msg:
+        raise HTTPException(status_code=400, detail="Empty prompt")
+
+    mode_directives = {
+        "omni": "Solve the user's request comprehensively with clarity and precision.",
+        "code": (
+            "MODE: FULL-STACK APP & WEBSITE ARCHITECT. "
+            "Build complete, visually stunning, responsive, production-ready code. "
+            "If building a web app/site, provide a complete single-file HTML+CSS+JS solution in a ```html block so it can be live-previewed immediately, plus backend endpoints if requested."
+        ),
+        "video": (
+            "MODE: AI VIDEO DIRECTOR & EDITOR. "
+            "Provide a complete shot-by-shot video script, visual prompts, camera angles, transitions, audio cues, and exact FFmpeg editing/trimming commands if the user wants video edits."
+        ),
+        "research": "MODE: DEEP WEB INTELLIGENCE ANALYST. Synthesize live data into crisp executive insights."
     }
 
-@app.post("/tasks/add")
-async def add_task_api(req: NewTaskRequest):
-    if not req.task.strip():
-        raise HTTPException(status_code=400, detail="Empty task")
-    memory.add_task(req.task.strip(), req.due.strip() or "Today")
-    return {"status": "ok"}
+    web_context = ""
+    if req.mode == "research" or any(k in user_msg.lower() for k in ["latest", "news", "today", "2026", "price", "live", "current", "search"]):
+        live_hits = search_live_web(user_msg)
+        if live_hits:
+            web_context = f"\n[LIVE WEB INTELLIGENCE]:\n{live_hits}\n"
 
-@app.post("/tasks/complete/{task_id}")
-async def complete_task_api(task_id: int):
-    conn = sqlite3.connect("ved_ai.db")
-    c = conn.cursor()
-    c.execute("UPDATE tasks SET status = 'completed' WHERE id = ?", (task_id,))
-    conn.commit()
-    conn.close()
-    return {"status": "completed"}
+    hist_lines = []
+    for item in req.history[-8:]:
+        role = item.get("role", "user")
+        content = item.get("content", "")[:600]
+        hist_lines.append(f"{role.upper()}: {content}")
+    hist_str = "\n".join(hist_lines)
 
-@app.post("/chat")
-async def chat_endpoint(req: ChatRequest, background_tasks: BackgroundTasks):
-    if not req.message.strip():
-        raise HTTPException(status_code=400, detail="Empty message")
-    return await process_user_text(req.message, req.voice_enabled, background_tasks)
-
-# NEW: High-Accuracy Gemini Native Audio Transcription + Response Endpoint!
-@app.post("/voice-chat")
-async def voice_chat_endpoint(
-    background_tasks: BackgroundTasks,
-    audio: UploadFile = File(...),
-    voice_enabled: str = Form("true")
-):
-    audio_bytes = await audio.read()
-    if len(audio_bytes) < 800:
-        return {"transcript": "", "responses": []}
-
-    mime = audio.content_type or "audio/webm"
-    transcribe_prompt = (
-        "Transcribe the user's spoken audio accurately. "
-        "The user speaks English, Hinglish (Hindi + English), or Gujlish (Gujarati + English) "
-        "and may address AI agents named 'Jarvis', 'Athena', or 'Oracle'. "
-        "Return ONLY the exact spoken words in clean text (no quotes, no labels). "
-        "If the audio is silent or just background noise, return NOTHING."
+    full_prompt = (
+        f"{mode_directives.get(req.mode, mode_directives['omni'])}\n"
+        f"{web_context}\n"
+        f"SESSION HISTORY:\n{hist_str}\n\n"
+        f"USER REQUEST: {user_msg}"
     )
 
     try:
-        stt_res = client.models.generate_content(
+        res = client.models.generate_content(
             model="gemini-3.5-flash-lite",
-            contents=[
-                types.Part.from_bytes(data=audio_bytes, mime_type=mime),
-                transcribe_prompt
-            ],
-            config=types.GenerateContentConfig(temperature=0.0, max_output_tokens=100)
+            contents=full_prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=VEDRA_SYSTEM_PROMPT,
+                temperature=0.65,
+                max_output_tokens=2048
+            )
         )
-        spoken_text = (stt_res.text or "").strip()
+        reply_text = res.text or "Ready."
     except Exception as e:
-        print(f"Audio STT error: {e}")
-        return {"transcript": "", "responses": []}
+        raise HTTPException(status_code=500, detail=f"VEDRA Core Error: {str(e)}")
 
-    if not spoken_text or spoken_text.upper() == "NOTHING":
-        return {"transcript": "", "responses": []}
+    audio_url = None
+    if req.voice_enabled:
+        try:
+            cleanup_old_media()
+            fname = f"vedra_voice_{int(time.time()*1000)}.mp3"
+            fpath = os.path.join(MEDIA_DIR, fname)
+            await synthesize_vedra_voice(reply_text, fpath)
+            audio_url = f"/media/{fname}"
+        except Exception as e:
+            print(f"Voice synth error: {e}")
 
-    is_voice = voice_enabled.lower() == "true"
-    return await process_user_text(spoken_text, is_voice, background_tasks)
+    return {
+        "brand": "VEDRA AI",
+        "reply": reply_text,
+        "audio_url": audio_url
+    }
+
+@app.post("/api/generate-image")
+async def generate_branded_image(req: ImageGenRequest):
+    prompt = req.prompt.strip()
+    if not prompt:
+        raise HTTPException(status_code=400, detail="Image prompt required")
+
+    enhanced_prompt = f"{prompt}, {req.style}, ultra-detailed, masterpiece, 8k resolution, cinematic lighting"
+
+    try:
+        result = client.models.generate_images(
+            model="imagen-3.0-generate-002",
+            prompt=enhanced_prompt,
+            config=types.GenerateImagesConfig(
+                number_of_images=1,
+                output_mime_type="image/png",
+                aspect_ratio=req.aspect_ratio,
+            )
+        )
+        if not result.generated_images:
+            raise RuntimeError("No image returned by visual engine")
+
+        raw_bytes = result.generated_images[0].image.image_bytes
+        clean_watermarked_bytes = apply_vedra_watermark(raw_bytes)
+
+        cleanup_old_media()
+        fname = f"vedra_studio_{int(time.time()*1000)}.png"
+        fpath = os.path.join(MEDIA_DIR, fname)
+        with open(fpath, "wb") as f:
+            f.write(clean_watermarked_bytes)
+
+        return {
+            "brand": "VEDRA AI",
+            "image_url": f"/media/{fname}",
+            "filename": fname
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Visual Studio Error: {str(e)}")
+
+@app.post("/api/video-edit-plan")
+async def video_studio_upload(
+    file: Optional[UploadFile] = File(None),
+    instructions: str = Form(...)
+):
+    file_info = ""
+    if file and file.filename:
+        data = await file.read()
+        size_mb = round(len(data) / (1024 * 1024), 2)
+        file_info = f"Uploaded Media File: {file.filename} ({size_mb} MB, type: {file.content_type})\n"
+
+    prompt = (
+        f"MODE: VEDRA VIDEO & MOTION STUDIO.\n{file_info}"
+        f"User Video Editing / Creation Request: {instructions}\n"
+        "Provide:\n"
+        "1. Complete Edited Video Cut-Sheet & Timeline (timestamps, transitions, color grading, B-roll, captions).\n"
+        "2. Ready-to-run FFmpeg command to execute this exact cut/filter locally.\n"
+        "3. High-retention hook & voiceover script."
+    )
+
+    res = client.models.generate_content(
+        model="gemini-3.5-flash-lite",
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            system_instruction=VEDRA_SYSTEM_PROMPT,
+            temperature=0.65,
+            max_output_tokens=1600
+        )
+    )
+    return {"brand": "VEDRA AI", "plan": res.text}
+
+@app.post("/api/voice-transcribe")
+async def transcribe_voice(audio: UploadFile = File(...)):
+    audio_bytes = await audio.read()
+    if len(audio_bytes) < 600:
+        return {"text": ""}
+    mime = audio.content_type or "audio/webm"
+    res = client.models.generate_content(
+        model="gemini-3.5-flash-lite",
+        contents=[
+            types.Part.from_bytes(data=audio_bytes, mime_type=mime),
+            "Transcribe the spoken audio accurately in its original language (English, Hindi, Hinglish, or Gujarati). Return ONLY the spoken text. If silent, return NOTHING."
+        ],
+        config=types.GenerateContentConfig(temperature=0.0, max_output_tokens=150)
+    )
+    txt = (res.text or "").strip()
+    return {"text": "" if txt.upper() == "NOTHING" else txt}
+
+@app.post("/api/export-zip")
+async def export_project_zip(req: PackageCodeRequest):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr(req.filename, req.code)
+        zf.writestr("README.md", f"# {req.project_name}\nGenerated by VEDRA AI • Global Omni-Intelligence Platform\n")
+    buf.seek(0)
+    return StreamingResponse(
+        buf,
+        media_type="application/zip",
+        headers={"Content-Disposition": f"attachment; filename={req.project_name}.zip"}
+    )

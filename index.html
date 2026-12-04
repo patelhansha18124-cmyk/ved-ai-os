@@ -4,1794 +4,791 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>VED AI • 4K NEURAL AUDIO OS</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <title>VEDRA AI • Omni-Intelligence Studio</title>
+  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
+  <link href="[https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap](https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap)" rel="stylesheet">
   <style>
     :root {
-      --bg-void: #030208;
-      --purple-core: #9333ea;
-      --purple-neon: #c084fc;
-      --active-color: #818cf8;
-      --active-rgb: 129, 140, 248;
+      --bg: #04030a;
+      --surface: rgba(15, 11, 32, 0.82);
+      --border: rgba(192, 132, 252, 0.24);
+      --neon: #c084fc;
+      --primary: #9333ea;
+      --accent: #38bdf8;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
     body {
-      background: radial-gradient(circle at 50% 12%, #170a36 0%, #060410 50%, #020105 100%);
+      background: radial-gradient(circle at 50% 0%, #1d0c42 0%, #05030d 55%, #020106 100%);
       color: #f8fafc;
       height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      position: relative;
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
     }
 
-    #fx-canvas {
+    /* Animated Aura Canvas */
+    #bg-fx {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
+      pointer-events: none;
       z-index: 0;
-      pointer-events: none;
     }
 
-    .cyber-floor {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background-image:
-        linear-gradient(rgba(192, 132, 252, 0.065) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(192, 132, 252, 0.065) 1px, transparent 1px);
-      background-size: 40px 40px;
-      mask-image: radial-gradient(ellipse at 50% 42%, black 28%, transparent 86%);
-      -webkit-mask-image: radial-gradient(ellipse at 50% 42%, black 28%, transparent 86%);
-    }
-
-    #cursor-aura {
-      position: fixed;
-      width: 380px;
-      height: 380px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(var(--active-rgb), 0.18) 0%, transparent 70%);
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: 1;
-      transition: background 0.3s ease;
-    }
-
-    .game-btn {
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.25s ease,
-                  border-color 0.25s ease,
-                  background 0.25s ease;
-    }
-    .game-btn::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.24), transparent 65%);
-      opacity: 0;
-      transition: opacity 0.25s ease;
-      pointer-events: none;
-    }
-    .game-btn:hover::before { opacity: 1; }
-    .game-btn::after {
-      content: '';
-      position: absolute;
-      top: -60%;
-      left: -80%;
-      width: 45%;
-      height: 220%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
-      transform: rotate(28deg);
-      transition: left 0.55s cubic-bezier(0.16, 1, 0.3, 1);
-      pointer-events: none;
-    }
-    .game-btn:hover::after { left: 145%; }
-    .game-btn:hover {
-      transform: translateY(-2px) scale(1.03);
-      border-color: #f3e8ff;
-      box-shadow: 0 0 24px rgba(var(--active-rgb), 0.55), inset 0 0 12px rgba(255, 255, 255, 0.15);
-    }
-    .game-btn:active { transform: scale(0.92); }
-
+    /* Top Header */
     header {
       position: relative;
-      z-index: 20;
-      padding: 10px 14px;
-      background: rgba(8, 6, 20, 0.82);
-      backdrop-filter: blur(26px);
-      -webkit-backdrop-filter: blur(26px);
-      border-bottom: 1px solid rgba(192, 132, 252, 0.28);
+      z-index: 15;
+      padding: 12px 18px;
+      background: rgba(8, 6, 20, 0.85);
+      backdrop-filter: blur(22px);
+      border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 8px 34px rgba(0, 0, 0, 0.7);
     }
-
-    .brand-cluster {
+    .brand {
       display: flex;
       align-items: center;
-      gap: 9px;
-      cursor: pointer;
+      gap: 10px;
     }
-    .crest-box {
+    .logo-badge {
       width: 36px;
       height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #9333ea, #3b82f6);
       display: flex;
       align-items: center;
       justify-content: center;
-      filter: drop-shadow(0 0 14px rgba(168, 85, 247, 0.8));
-      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .brand-cluster:hover .crest-box { transform: rotate(10deg) scale(1.1); }
-    .brand-name {
+      box-shadow: 0 0 20px rgba(147, 51, 234, 0.7);
       font-family: 'Orbitron', sans-serif;
       font-weight: 900;
-      font-size: 0.94rem;
-      letter-spacing: 1.4px;
-      background: linear-gradient(90deg, #ffffff 0%, #e9d5ff 45%, #a855f7 100%);
+      font-size: 1.1rem;
+    }
+    .brand-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 1.5px;
+      background: linear-gradient(90deg, #fff, #e9d5ff, #38bdf8);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .brand-sub {
+    .brand-tag {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.56rem;
-      color: #c084fc;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      letter-spacing: 0.7px;
-    }
-    .status-led {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 10px #10b981;
-      animation: ledPulse 1.4s infinite;
-    }
-    @keyframes ledPulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.45); opacity: 0.4; }
-    }
-
-    .hud-toolbar {
-      display: flex;
-      gap: 4px;
-      align-items: center;
-    }
-    .hud-chip {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(192, 132, 252, 0.25);
-      color: #f8fafc;
-      padding: 5px 7px;
-      border-radius: 8px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.64rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .hud-chip.on {
-      background: linear-gradient(135deg, rgba(147, 51, 234, 0.42), rgba(79, 70, 229, 0.42));
-      border-color: #e9d5ff;
-      box-shadow: 0 0 16px rgba(168, 85, 247, 0.45);
-    }
-    .hud-chip.danger {
-      background: rgba(244, 63, 94, 0.22);
-      border-color: rgba(251, 113, 133, 0.55);
-      color: #fda4af;
-    }
-
-    /* 4K VIRTUAL HUMAN HOLO-STAGE */
-    .holo-stage {
-      position: relative;
-      z-index: 10;
-      padding: 8px 14px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .human-projector {
-      position: relative;
-      width: 104px;
-      height: 104px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .human-projector:hover { transform: scale(1.06); }
-    .human-projector:active { transform: scale(0.94); }
-
-    .gyro-ring-1 {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 1.5px dashed rgba(var(--active-rgb), 0.65);
-      animation: spinCW 15s linear infinite;
-    }
-    .gyro-ring-2 {
-      position: absolute;
-      inset: 6px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      border-top-color: var(--active-color);
-      border-left-color: #38bdf8;
-      animation: spinCCW 4.5s linear infinite;
-      filter: drop-shadow(0 0 8px var(--active-color));
-    }
-
-    .portrait-frame {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
-      overflow: hidden;
-      position: relative;
-      background: radial-gradient(circle at 50% 30%, rgba(var(--active-rgb), 0.35), #090617 85%);
-      border: 2px solid var(--active-color);
-      box-shadow: 0 0 28px rgba(var(--active-rgb), 0.55), inset 0 0 18px rgba(var(--active-rgb), 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .portrait-frame svg {
-      width: 100%;
-      height: 100%;
-      transition: transform 0.3s ease;
-    }
-    .scan-laser {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--active-color), #fff, var(--active-color), transparent);
-      box-shadow: 0 0 10px var(--active-color);
-      animation: scanMove 2.8s ease-in-out infinite;
-      opacity: 0.75;
-      pointer-events: none;
-    }
-    @keyframes scanMove {
-      0%, 100% { top: 8%; opacity: 0.2; }
-      50% { top: 88%; opacity: 0.9; }
-    }
-
-    .human-projector.speaking .portrait-frame {
-      animation: vocalGlow 0.38s ease-in-out infinite alternate;
-    }
-    .human-projector.listening .portrait-frame {
-      border-color: #f43f5e;
-      box-shadow: 0 0 38px rgba(244, 63, 94, 0.85);
-    }
-    @keyframes spinCW { 100% { transform: rotate(360deg); } }
-    @keyframes spinCCW { 100% { transform: rotate(-360deg); } }
-    @keyframes vocalGlow {
-      0% { transform: scale(0.97); filter: brightness(1); }
-      100% { transform: scale(1.06); filter: brightness(1.32); }
-    }
-
-    .spectrum-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      height: 14px;
-      margin-top: 5px;
-    }
-    .spec-bar {
-      width: 2.2px;
-      height: 3px;
-      border-radius: 3px;
-      background: var(--active-color);
-      box-shadow: 0 0 7px var(--active-color);
-      transition: height 0.09s ease;
-    }
-    .holo-stage.vocalizing .spec-bar {
-      animation: barDance 0.42s ease-in-out infinite alternate;
-    }
-    @keyframes barDance {
-      0% { height: 3px; opacity: 0.45; }
-      100% { height: 14px; opacity: 1; }
-    }
-
-    .hud-banner {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.56rem;
-      color: #f3e8ff;
-      letter-spacing: 1.4px;
-      margin-top: 3px;
-      text-shadow: 0 0 10px rgba(192, 132, 252, 0.7);
-      text-align: center;
-    }
-
-    /* 3D Perspective Virtual Human Roster Cards */
-    .roster-grid {
-      position: relative;
-      z-index: 12;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      padding: 5px 14px 7px;
-      perspective: 950px;
-    }
-    .vh-card {
-      background: linear-gradient(160deg, rgba(28, 19, 58, 0.78), rgba(10, 7, 22, 0.88));
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(192, 132, 252, 0.22);
-      border-radius: 16px;
-      padding: 8px 9px;
-      cursor: pointer;
-      transform-style: preserve-3d;
-      transition: transform 0.15s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
-      position: relative;
-      overflow: hidden;
-    }
-    .vh-card.selected {
-      border-color: var(--active-color);
-      background: linear-gradient(155deg, rgba(var(--active-rgb), 0.3), rgba(13, 9, 30, 0.92));
-      box-shadow: 0 0 26px rgba(var(--active-rgb), 0.38), inset 0 0 14px rgba(var(--active-rgb), 0.22);
-    }
-    .vh-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
-    }
-    .vh-mini-portrait {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(0,0,0,0.4);
-    }
-    .vh-info-btn {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.56rem;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.15);
-      color: #e9d5ff;
-      cursor: pointer;
-    }
-    .vh-info-btn:hover {
-      background: rgba(168, 85, 247, 0.4);
-      border-color: #fff;
-    }
-    .vh-name {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-    }
-    .vh-role {
-      font-size: 0.6rem;
-      color: #94a3b8;
-      margin-bottom: 5px;
-    }
-    .sync-track {
-      width: 100%;
-      height: 3.5px;
-      background: rgba(255,255,255,0.08);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-    .sync-fill {
-      height: 100%;
-      width: 42%;
-      border-radius: 99px;
-      transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .vh-card.selected .sync-fill { width: 100%; }
-
-    .t-JARVIS .vh-name { color: #a5b4fc; }
-    .t-JARVIS .sync-fill { background: linear-gradient(90deg, #4f46e5, #818cf8); box-shadow: 0 0 10px #818cf8; }
-    .t-ATHENA .vh-name { color: #fda4af; }
-    .t-ATHENA .sync-fill { background: linear-gradient(90deg, #e11d48, #fb7185); box-shadow: 0 0 10px #fb7185; }
-    .t-ORACLE .vh-name { color: #e9d5ff; }
-    .t-ORACLE .sync-fill { background: linear-gradient(90deg, #9333ea, #d8b4fe); box-shadow: 0 0 10px #d8b4fe; }
-
-    /* Chat Arena */
-    #chat-box {
-      position: relative;
-      z-index: 10;
-      flex: 1;
-      overflow-y: auto;
-      padding: 8px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      scroll-behavior: smooth;
-    }
-    #chat-box::-webkit-scrollbar { width: 4px; }
-    #chat-box::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.45); border-radius: 4px; }
-
-    .msg {
-      max-width: 86%;
-      padding: 11px 14px;
-      border-radius: 18px;
-      line-height: 1.5;
-      font-size: 0.91rem;
-      user-select: text;
-      animation: msgPop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    @keyframes msgPop {
-      from { opacity: 0; transform: translateY(10px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .msg.user {
-      align-self: flex-end;
-      background: linear-gradient(135deg, #9333ea 0%, #4f46e5 100%);
-      color: #fff;
-      border-bottom-right-radius: 4px;
-      box-shadow: 0 6px 26px rgba(147, 51, 234, 0.45), inset 0 1px 1px rgba(255,255,255,0.35);
-    }
-    .msg.agent {
-      align-self: flex-start;
-      background: rgba(15, 11, 31, 0.8);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid rgba(192, 132, 252, 0.26);
-      border-bottom-left-radius: 4px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
-    }
-    .msg-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 5px;
-      gap: 10px;
-    }
-    .tag-name {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.64rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 6px;
+      font-size: 0.62rem;
+      color: #a855f7;
       letter-spacing: 0.8px;
     }
-    .tag-JARVIS { background: rgba(129, 140, 248, 0.18); color: #a5b4fc; border: 1px solid rgba(129, 140, 248, 0.4); }
-    .tag-ATHENA { background: rgba(251, 113, 133, 0.18); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.4); }
-    .tag-ORACLE { background: rgba(216, 180, 254, 0.18); color: #f3e8ff; border: 1px solid rgba(216, 180, 254, 0.45); }
 
-    .replay-pill {
-      background: rgba(168, 85, 247, 0.22);
-      border: 1px solid rgba(192, 132, 252, 0.42);
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .pill-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: #f8fafc;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pill-btn:hover, .pill-btn.active {
+      background: linear-gradient(135deg, #9333ea, #4f46e5);
+      border-color: #f3e8ff;
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.5);
+    }
+
+    /* 4-Studio Mode Switcher */
+    .studio-nav {
+      position: relative;
+      z-index: 14;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 10px 14px;
+      background: rgba(10, 7, 24, 0.75);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav-tab {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(192, 132, 252, 0.18);
+      color: #cbd5e1;
+      padding: 9px 6px;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.45), rgba(59, 130, 246, 0.35));
+      border-color: #e9d5ff;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(147, 51, 234, 0.4);
+    }
+
+    /* Workspace Containers */
+    .workspace {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .workspace.active { display: flex; }
+
+    /* Chat & Code Feed */
+    .feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .hero-card {
+      background: linear-gradient(145deg, rgba(30, 18, 66, 0.8), rgba(11, 8, 26, 0.9));
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+    }
+    .hero-card h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.05rem;
+      margin-bottom: 6px;
       color: #f3e8ff;
+    }
+    .hero-card p {
+      font-size: 0.84rem;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+    .starter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .starter-chip {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      color: #e9d5ff;
+      padding: 9px 10px;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .starter-chip:hover {
+      background: rgba(147, 51, 234, 0.3);
+      border-color: #fff;
+    }
+
+    .bubble {
+      max-width: 88%;
+      padding: 13px 16px;
+      border-radius: 18px;
+      font-size: 0.92rem;
+      line-height: 1.58;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .bubble.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #9333ea, #4f46e5);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 6px 24px rgba(147, 51, 234, 0.4);
+    }
+    .bubble.ai {
+      align-self: flex-start;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .ai-badge {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #c084fc;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .code-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .action-tag {
+      background: linear-gradient(135deg, #7e22ce, #2563eb);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      padding: 6px 12px;
       border-radius: 8px;
-      padding: 2px 8px;
-      font-size: 0.66rem;
+      font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* Quick Action Strip */
-    .quick-strip {
-      position: relative;
-      z-index: 12;
+    /* Image Studio Panel */
+    .studio-panel {
+      padding: 18px;
+      overflow-y: auto;
       display: flex;
-      gap: 7px;
-      padding: 6px 14px;
-      overflow-x: auto;
-      scrollbar-width: none;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
     }
-    .quick-strip::-webkit-scrollbar { display: none; }
-    .q-btn {
-      background: rgba(22, 15, 45, 0.88);
-      border: 1px solid rgba(192, 132, 252, 0.32);
-      color: #f8fafc;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
+    .glass-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
     }
-
-    /* Bottom Cyber Command Console */
-    .console-bar {
-      position: relative;
-      z-index: 20;
-      padding: 8px 12px 18px;
-      background: rgba(7, 5, 16, 0.92);
-      backdrop-filter: blur(26px);
-      -webkit-backdrop-filter: blur(26px);
-      border-top: 1px solid rgba(192, 132, 252, 0.28);
-      display: flex;
-      gap: 9px;
-      align-items: center;
+    .field-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #c084fc;
+      margin-bottom: 6px;
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
     }
-    .input-box {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(192, 132, 252, 0.34);
-      border-radius: 999px;
-      padding: 2px 14px;
-      transition: all 0.25s ease;
-    }
-    .input-box:focus-within {
-      border-color: #e9d5ff;
-      background: rgba(147, 51, 234, 0.12);
-      box-shadow: 0 0 24px rgba(168, 85, 247, 0.4);
-    }
-    #msg-input {
-      flex: 1;
-      background: transparent;
-      border: none;
+    textarea, select, input[type="text"] {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(192, 132, 252, 0.3);
       color: #fff;
-      padding: 10px 2px;
-      font-size: 0.92rem;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 0.9rem;
       outline: none;
-      user-select: text;
     }
-    #msg-input::placeholder { color: #64748b; }
+    textarea:focus, select:focus, input[type="text"]:focus {
+      border-color: #e9d5ff;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.35);
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .primary-cta {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #9333ea, #3b82f6);
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 6px 26px rgba(147, 51, 234, 0.55);
+    }
+    .primary-cta:disabled { opacity: 0.5; cursor: wait; }
 
-    .round-btn {
-      width: 45px;
-      height: 45px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+    .generated-preview {
+      margin-top: 14px;
+      text-align: center;
+    }
+    .generated-preview img {
+      max-width: 100%;
+      border-radius: 16px;
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.65);
+    }
+
+    /* Bottom Input Bar */
+    .input-dock {
+      position: relative;
+      z-index: 15;
+      padding: 10px 14px 18px;
+      background: rgba(7, 5, 16, 0.92);
+      border-top: 1px solid var(--border);
       display: flex;
+      gap: 8px;
       align-items: center;
-      justify-content: center;
+    }
+    .dock-input {
+      flex: 1;
+      border-radius: 999px !important;
+      padding: 11px 16px !important;
+    }
+    .circle-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(147, 51, 234, 0.25);
+      color: #fff;
+      font-size: 1.05rem;
       cursor: pointer;
       flex-shrink: 0;
-      font-size: 1.08rem;
     }
-    #mic-btn {
-      background: linear-gradient(145deg, rgba(147, 51, 234, 0.35), rgba(30, 27, 75, 0.88));
-      border-color: rgba(192, 132, 252, 0.52);
-      color: #f3e8ff;
-      box-shadow: 0 0 18px rgba(147, 51, 234, 0.38);
+    .circle-btn.recording {
+      background: #e11d48;
+      box-shadow: 0 0 22px rgba(225, 29, 72, 0.9);
     }
-    #mic-btn.live-loop {
-      background: linear-gradient(135deg, #f43f5e, #be123c);
-      border-color: #fecdd3;
-      box-shadow: 0 0 28px rgba(244, 63, 94, 0.9);
-      animation: micPulse 1.3s infinite alternate;
-    }
-    @keyframes micPulse {
-      0% { transform: scale(1); }
-      100% { transform: scale(1.08); }
-    }
-    #send-btn {
-      background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
-      color: #fff;
-      box-shadow: 0 0 24px rgba(168, 85, 247, 0.68);
+    .send-circle {
+      background: linear-gradient(135deg, #9333ea, #4f46e5);
+      box-shadow: 0 0 20px rgba(147, 51, 234, 0.6);
     }
 
-    /* Modals & Drawers */
-    .modal-backdrop {
+    /* Live App Preview Modal */
+    .preview-modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(3, 2, 8, 0.86);
-      backdrop-filter: blur(14px);
-      z-index: 60;
-      justify-content: center;
-      align-items: flex-end;
+      z-index: 50;
+      background: rgba(3, 2, 10, 0.92);
+      flex-direction: column;
     }
-    .sheet-card {
-      background: linear-gradient(180deg, #160f30 0%, #070512 100%);
-      border-top: 1px solid rgba(192, 132, 252, 0.55);
+    .preview-bar {
+      padding: 10px 16px;
+      background: #0f0a24;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #live-iframe {
+      flex: 1;
       width: 100%;
-      max-width: 600px;
-      max-height: 85dvh;
-      border-top-left-radius: 26px;
-      border-top-right-radius: 26px;
-      padding: 18px;
-      overflow-y: auto;
-      box-shadow: 0 -14px 60px rgba(147, 51, 234, 0.45);
-      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-    .sheet-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .dossier-hero {
-      display: flex;
-      gap: 14px;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(192, 132, 252, 0.28);
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .dossier-avatar {
-      width: 84px;
-      height: 84px;
-      border-radius: 20px;
-      background: radial-gradient(circle at 50% 30%, rgba(168, 85, 247, 0.35), #090617);
-      border: 1.5px solid #c084fc;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-    .stat-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .stat-box {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 9px 11px;
-    }
-    .stat-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.62rem;
-      color: #94a3b8;
-      text-transform: uppercase;
-    }
-    .stat-val {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #f3e8ff;
-      margin-top: 2px;
-    }
-    .drawer-tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-    .tab-btn {
-      flex: 1;
-      padding: 9px;
-      border-radius: 11px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.08);
-      color: #94a3b8;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.68rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: linear-gradient(135deg, rgba(147, 51, 234, 0.4), rgba(79, 70, 229, 0.4));
-      border-color: #d8b4fe;
-      color: #fff;
-      box-shadow: 0 0 18px rgba(147, 51, 234, 0.35);
-    }
-    .data-item {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(192, 132, 252, 0.22);
-      padding: 11px 13px;
-      border-radius: 13px;
-      margin-bottom: 8px;
-      font-size: 0.85rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .add-task-row {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .add-task-row input {
-      flex: 1;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(192, 132, 252, 0.35);
-      color: #fff;
-      padding: 9px 12px;
-      border-radius: 11px;
-      font-size: 0.84rem;
-      outline: none;
-      user-select: text;
-    }
-    .done-btn {
-      background: rgba(16, 185, 129, 0.22);
-      border: 1px solid rgba(16, 185, 129, 0.55);
-      color: #6ee7b7;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
+      border: none;
+      background: #fff;
     }
   </style>
 </head>
 <body>
 
-  <canvas id="fx-canvas"></canvas>
-  <div class="cyber-floor"></div>
-  <div id="cursor-aura"></div>
+  <canvas id="bg-fx"></canvas>
 
   <header>
-    <div class="brand-cluster" onclick="triggerShockwave(window.innerWidth/2, 60); playUiSound('boot')">
-      <div class="crest-box">
-        <svg viewBox="0 0 64 64" width="36" height="36" fill="none">
-          <defs>
-            <linearGradient id="vLogo1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" />
-              <stop offset="45%" stop-color="#c084fc" />
-              <stop offset="100%" stop-color="#4f46e5" />
-            </linearGradient>
-          </defs>
-          <polygon points="32,2 60,18 60,46 32,62 4,46 4,18" stroke="url(#vLogo1)" stroke-width="2.5" fill="rgba(147,51,234,0.18)" />
-          <polygon points="15,17 32,51 49,17 40,17 32,35 24,17" fill="url(#vLogo1)" />
-          <circle cx="32" cy="13" r="3.5" fill="#38bdf8" />
-        </svg>
-      </div>
+    <div class="brand">
+      <div class="logo-badge">V</div>
       <div>
-        <div class="brand-name">VED AI</div>
-        <div class="brand-sub"><span class="status-led"></span><span id="clock-badge">GEMINI AUDIO OS</span></div>
+        <div class="brand-title">VEDRA AI</div>
+        <div class="brand-tag">OMNI-INTELLIGENCE STUDIO • PUBLIC EDITION</div>
       </div>
     </div>
-
-    <div class="hud-toolbar">
-      <button class="hud-chip danger game-btn" onclick="interruptAllSpeech()" title="Stop Current Agent">⏹</button>
-      <button id="sfx-btn" class="hud-chip on game-btn" onclick="toggleSfx()">SFX</button>
-      <button id="rest-btn" class="hud-chip game-btn" onclick="toggleRestTimer()">45s</button>
-      <button id="speed-btn" class="hud-chip game-btn" onclick="cycleSpeed()">1.0x</button>
-      <button id="voice-btn" class="hud-chip on game-btn" onclick="toggleVoice()">🔊</button>
-      <button class="hud-chip on game-btn" onclick="openDrawer('tasks')">⚡</button>
+    <div class="header-actions">
+      <button id="voice-toggle" class="pill-btn" onclick="toggleVoiceReply()">🔇 Voice Off</button>
+      <button class="pill-btn" onclick="newSession()">+ New Chat</button>
     </div>
   </header>
 
-  <!-- 4K Virtual Human Holo-Projector Stage -->
-  <div id="holo-stage" class="holo-stage">
-    <div id="ai-orb" class="human-projector" onclick="toggleContinuousMic()" title="Tap Virtual Human for Continuous Neural Mic">
-      <div class="gyro-ring-1"></div>
-      <div class="gyro-ring-2"></div>
-      <div class="portrait-frame" id="stage-portrait">
-        <div class="scan-laser"></div>
-      </div>
-    </div>
-    <div class="spectrum-wrap" id="eq-bars"></div>
-    <div id="orb-status" class="hud-banner">TAP 🎤 ONCE FOR NEURAL HINDI/GUJLISH/ENGLISH VOICE</div>
+  <div class="studio-nav">
+    <div id="tab-omni" class="nav-tab active" onclick="switchStudio('omni')">⚡ Omni AI</div>
+    <div id="tab-image" class="nav-tab" onclick="switchStudio('image')">🎨 4K Images</div>
+    <div id="tab-code" class="nav-tab" onclick="switchStudio('code')">💻 App Builder</div>
+    <div id="tab-video" class="nav-tab" onclick="switchStudio('video')">🎬 Video Studio</div>
   </div>
 
-  <!-- 3D Tilt Virtual Human Roster Cards -->
-  <div class="roster-grid">
-    <div id="card-JARVIS" class="vh-card t-JARVIS selected game-btn" onclick="wakeAgent('Jarvis')">
-      <div class="vh-top">
-        <div class="vh-mini-portrait" id="mini-JARVIS"></div>
-        <button class="vh-info-btn" onclick="event.stopPropagation(); openProfile('JARVIS')">PROFILE</button>
+  <!-- 1. OMNI AI & CODE BUILDER WORKSPACE -->
+  <div id="ws-chat" class="workspace active">
+    <div id="chat-feed" class="feed">
+      <div class="hero-card">
+        <h2>Welcome to VEDRA AI</h2>
+        <p>Build full-stack websites & apps, generate 4K watermarked visuals, direct & edit videos, and research the live web — all in one unified engine.</p>
+        <div class="starter-grid">
+          <div class="starter-chip" onclick="quickPrompt('code', 'Build a complete modern SaaS landing page with pricing and animations in HTML')">💻 Build a SaaS Website</div>
+          <div class="starter-chip" onclick="switchStudio('image')">🎨 Generate 4K Branded Image</div>
+          <div class="starter-chip" onclick="switchStudio('video')">🎬 Edit / Direct a Viral Video</div>
+          <div class="starter-chip" onclick="quickPrompt('omni', 'Give me a complete startup launch roadmap and monetization strategy')">🚀 Startup Strategy</div>
+        </div>
       </div>
-      <div class="vh-name">JARVIS</div>
-      <div class="vh-role">Ops Commander</div>
-      <div class="sync-track"><div class="sync-fill"></div></div>
     </div>
 
-    <div id="card-ATHENA" class="vh-card t-ATHENA game-btn" onclick="wakeAgent('Athena')">
-      <div class="vh-top">
-        <div class="vh-mini-portrait" id="mini-ATHENA"></div>
-        <button class="vh-info-btn" onclick="event.stopPropagation(); openProfile('ATHENA')">PROFILE</button>
-      </div>
-      <div class="vh-name">ATHENA</div>
-      <div class="vh-role">Combat & Fitness</div>
-      <div class="sync-track"><div class="sync-fill"></div></div>
-    </div>
-
-    <div id="card-ORACLE" class="vh-card t-ORACLE game-btn" onclick="wakeAgent('Oracle')">
-      <div class="vh-top">
-        <div class="vh-mini-portrait" id="mini-ORACLE"></div>
-        <button class="vh-info-btn" onclick="event.stopPropagation(); openProfile('ORACLE')">PROFILE</button>
-      </div>
-      <div class="vh-name">ORACLE</div>
-      <div class="vh-role">Intel & News</div>
-      <div class="sync-track"><div class="sync-fill"></div></div>
+    <div class="input-dock">
+      <button id="mic-btn" class="circle-btn" onclick="toggleMic()" title="Voice Input">🎤</button>
+      <input id="chat-input" class="dock-input" type="text" placeholder="Ask VEDRA AI to build an app, research, or solve anything..." onkeypress="if(event.key==='Enter') sendChat()" />
+      <button class="circle-btn send-circle" onclick="sendChat()">➤</button>
     </div>
   </div>
 
-  <!-- Live Chat Arena -->
-  <div id="chat-box">
-    <div class="msg agent">
-      <div class="msg-head">
-        <span class="tag-name tag-JARVIS">JARVIS</span>
+  <!-- 2. 4K IMAGE STUDIO WORKSPACE -->
+  <div id="ws-image" class="workspace">
+    <div class="studio-panel">
+      <div class="glass-card">
+        <label class="field-label">Describe Your Vision (4K Visual Engine)</label>
+        <textarea id="img-prompt" rows="3" placeholder="e.g., Futuristic cyberpunk supercar in neon purple rain, ultra-detailed reflections, cinematic 8k..."></textarea>
+
+        <div class="row-2">
+          <div>
+            <label class="field-label">Aspect Ratio</label>
+            <select id="img-ratio">
+              <option value="1:1">1:1 (Square / Instagram)</option>
+              <option value="16:9">16:9 (YouTube / Wallpaper)</option>
+              <option value="9:16">9:16 (Reels / TikTok / iPhone)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Visual Style</label>
+            <select id="img-style">
+              <option value="4K Photorealistic">4K Photorealistic</option>
+              <option value="3D Unreal Engine Render">3D Unreal Render</option>
+              <option value="Cyberpunk Neon Concept">Cyberpunk Neon</option>
+              <option value="Luxury Commercial Product Shot">Commercial Product</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="gen-img-btn" class="primary-cta" onclick="generateImage()">✨ GENERATE WITH VEDRA AI</button>
+
+        <div id="img-result" class="generated-preview"></div>
       </div>
-      <div>Neural Audio Engine active Sir! अब आपकी Hinglish, Gujlish, Hindi और English सीधे Gemini Audio AI से 99.9% accuracy के साथ समझी जाएगी। बस एक बार 🎤 दबाइए!</div>
     </div>
   </div>
 
-  <!-- Quick Tactical Chips -->
-  <div class="quick-strip">
-    <div class="q-btn game-btn" onclick="sendQuick('Jarvis, aaj ka kya plan hai?')">📅 Today's Plan</div>
-    <div class="q-btn game-btn" onclick="sendQuick('Athena, workout start karte hain')">💪 Start Workout</div>
-    <div class="q-btn game-btn" onclick="sendQuick('Oracle, aaj ki top main news batao')">🌐 Top News</div>
-    <div class="q-btn game-btn" onclick="sendQuick('Done, next exercise kya hai?')">✅ Next Exercise</div>
-    <div class="q-btn game-btn" onclick="clearChatUI()">🧹 Clear</div>
-  </div>
+  <!-- 3. VIDEO STUDIO WORKSPACE -->
+  <div id="ws-video" class="workspace">
+    <div class="studio-panel">
+      <div class="glass-card">
+        <label class="field-label">Upload Video Clip (Optional for Editing Plan)</label>
+        <input id="vid-file" type="file" accept="video/*" style="margin-bottom: 12px; color: #cbd5e1;" />
 
-  <!-- Cyber Command Input Console -->
-  <div class="console-bar">
-    <button id="mic-btn" class="round-btn game-btn" onclick="toggleContinuousMic()" title="Toggle Continuous Neural Mic">🎤</button>
-    <div class="input-box">
-      <input id="msg-input" type="text" placeholder="Tap 🎤 once to speak naturally..." onkeypress="if(event.key==='Enter') sendMessage()" />
-    </div>
-    <button id="send-btn" class="round-btn game-btn" onclick="sendMessage()">➤</button>
-  </div>
+        <label class="field-label">Video Creation or Editing Instructions</label>
+        <textarea id="vid-prompt" rows="3" placeholder="e.g., Cut this into a high-retention 30-second Instagram Reel with bass-boost transitions, captions, and hook..."></textarea>
 
-  <!-- Virtual Human Biometric Profile Modal -->
-  <div id="profile-modal" class="modal-backdrop" onclick="if(event.target===this) closeProfile()">
-    <div class="sheet-card">
-      <div class="sheet-top">
-        <strong style="font-family: 'Orbitron', sans-serif; font-size: 0.9rem; color: #e9d5ff;">🧬 VIRTUAL HUMAN DOSSIER</strong>
-        <button class="hud-chip game-btn" onclick="closeProfile()">✕ CLOSE</button>
+        <button id="gen-vid-btn" class="primary-cta" onclick="runVideoStudio()">🎬 GENERATE VIDEO EDIT & CUT-SHEET</button>
+
+        <div id="vid-result" style="margin-top: 14px; white-space: pre-wrap; font-size: 0.88rem; line-height: 1.55; color: #e2e8f0;"></div>
       </div>
-      <div id="profile-body"></div>
     </div>
   </div>
 
-  <!-- Command Hub Drawer -->
-  <div id="drawer-overlay" class="modal-backdrop" onclick="if(event.target===this) closeDrawer()">
-    <div class="sheet-card">
-      <div class="sheet-top">
-        <strong style="font-family: 'Orbitron', sans-serif; font-size: 0.9rem; color: #e9d5ff;">⚡ NEXUS COMMAND HUB</strong>
-        <button class="hud-chip game-btn" onclick="closeDrawer()">✕ CLOSE</button>
-      </div>
-      <div class="drawer-tabs">
-        <button id="tab-tasks" class="tab-btn active game-btn" onclick="switchTab('tasks')">MISSIONS</button>
-        <button id="tab-workouts" class="tab-btn game-btn" onclick="switchTab('workouts')">TRAINING</button>
-        <button id="tab-memories" class="tab-btn game-btn" onclick="switchTab('memories')">MEMORY</button>
-      </div>
-      <div id="drawer-body">Loading...</div>
+  <!-- LIVE APP PREVIEW MODAL -->
+  <div id="preview-modal" class="preview-modal">
+    <div class="preview-bar">
+      <strong style="font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: #e9d5ff;">⚡ VEDRA LIVE SANDBOX</strong>
+      <button class="pill-btn" onclick="closePreview()">✕ Close Preview</button>
     </div>
+    <iframe id="live-iframe"></iframe>
   </div>
 
-  <audio id="player" playsinline></audio>
+  <audio id="tts-player" playsinline></audio>
 
   <script>
-    // =========================================================
-    // 1. 4K VIRTUAL HUMAN PORTRAITS & PROFILES
-    // =========================================================
-    const VIRTUAL_HUMANS = {
-      JARVIS: {
-        name: "JARVIS",
-        title: "Tactical Operations Commander",
-        gender: "Male • Neural Class-A",
-        voiceModel: "Prabhat / Madhur Neural",
-        specialty: "Daily Logistics, Schedule Architecture, Team Routing & Memory Vault",
-        sync: "99.8% NEURAL LOCK",
-        bio: "Sir ka personal strategic commander. Poori VED AI team ko coordinate karta hai aur aapke daily tasks aur routine ko precision ke saath manage karta hai.",
-        svg: `
-          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="jSkin" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#f1c29b"/>
-                <stop offset="100%" stop-color="#c98e63"/>
-              </linearGradient>
-              <linearGradient id="jSuit" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#1e1b4b"/>
-                <stop offset="100%" stop-color="#312e81"/>
-              </linearGradient>
-            </defs>
-            <path d="M18 118 C22 92, 42 86, 60 86 C78 86, 98 92, 102 118 Z" fill="url(#jSuit)" stroke="#818cf8" stroke-width="1.5"/>
-            <path d="M46 86 L60 108 L74 86" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
-            <rect x="51" y="70" width="18" height="20" rx="6" fill="#c98e63"/>
-            <path d="M39 46 C39 30, 81 30, 81 46 L79 64 C77 74, 68 80, 60 80 C52 80, 43 74, 41 64 Z" fill="url(#jSkin)"/>
-            <path d="M37 47 C36 26, 52 19, 64 21 C77 23, 84 31, 83 47 C80 36, 72 32, 60 32 C48 32, 40 36, 37 47 Z" fill="#0f172a"/>
-            <ellipse cx="50" cy="51" rx="4.2" ry="2.2" fill="#e0f2fe"/>
-            <circle cx="50" cy="51" r="1.8" fill="#38bdf8"/>
-            <ellipse cx="70" cy="51" rx="4.2" ry="2.2" fill="#e0f2fe"/>
-            <circle cx="70" cy="51" r="1.8" fill="#38bdf8"/>
-            <rect x="80" y="47" width="4" height="12" rx="2" fill="#818cf8"/>
-            <line x1="82" y1="59" x2="72" y2="66" stroke="#38bdf8" stroke-width="1.2"/>
-            <path d="M53 68 Q60 71 67 68" stroke="#7c4a2d" stroke-width="2" stroke-linecap="round"/>
-          </svg>`
-      },
-      ATHENA: {
-        name: "ATHENA",
-        title: "Combat & Bodyweight Fitness Coach",
-        gender: "Female • Kinetic Class-S",
-        voiceModel: "Neerja / Swara Neural",
-        specialty: "Equipment-Free Home Training, Step-by-Step Rep Coaching & Form Analysis",
-        sync: "99.4% KINETIC LOCK",
-        bio: "Aapki personal fitness partner. Bina gym equipment ke ghar par step-by-step strength training karwati hain aur maangne par exact exercise form sikhati hain.",
-        svg: `
-          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="aSkin" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#f7cfb0"/>
-                <stop offset="100%" stop-color="#d49b72"/>
-              </linearGradient>
-              <linearGradient id="aArmor" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#4c0519"/>
-                <stop offset="100%" stop-color="#9f1239"/>
-              </linearGradient>
-            </defs>
-            <path d="M72 24 C92 22, 98 46, 90 68 C85 52, 82 38, 72 32 Z" fill="#1e1b4b"/>
-            <path d="M22 118 C26 94, 44 88, 60 88 C76 88, 94 94, 98 118 Z" fill="url(#aArmor)" stroke="#fb7185" stroke-width="1.5"/>
-            <path d="M48 88 L60 104 L72 88" stroke="#fda4af" stroke-width="1.5"/>
-            <rect x="53" y="70" width="14" height="20" rx="5" fill="#d49b72"/>
-            <path d="M41 46 C41 31, 79 31, 79 46 L77 63 C75 73, 67 79, 60 79 C53 79, 45 73, 43 63 Z" fill="url(#aSkin)"/>
-            <path d="M39 49 C38 27, 53 20, 62 21 C74 22, 82 30, 81 49 C77 35, 67 31, 56 33 C47 35, 42 40, 39 49 Z" fill="#1e1b4b"/>
-            <ellipse cx="50" cy="51" rx="4.2" ry="2.4" fill="#fff1f2"/>
-            <circle cx="50" cy="51" r="1.9" fill="#f43f5e"/>
-            <ellipse cx="70" cy="51" rx="4.2" ry="2.4" fill="#fff1f2"/>
-            <circle cx="70" cy="51" r="1.9" fill="#f43f5e"/>
-            <path d="M43 58 L48 61 M77 58 L72 61" stroke="#fb7185" stroke-width="1.2" stroke-linecap="round"/>
-            <path d="M54 68 Q60 72 66 68" stroke="#9f1239" stroke-width="2" stroke-linecap="round"/>
-          </svg>`
-      },
-      ORACLE: {
-        name: "ORACLE",
-        title: "Global Intel & Research Analyst",
-        gender: "Male • Analytical Class-X",
-        voiceModel: "Andrew / Madhur Deep Neural",
-        specialty: "Live Web Intelligence, Prime-Time News Briefings & Political Analysis",
-        sync: "99.9% DATA STREAM",
-        bio: "Sharp, mature research strategist. Live internet scan karke duniya aur India ki main news crisp Hinglish/Gujlish mein deliver karte hain.",
-        svg: `
-          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="oSkin" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#eab992"/>
-                <stop offset="100%" stop-color="#bd8258"/>
-              </linearGradient>
-              <linearGradient id="oCoat" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#2e1065"/>
-                <stop offset="100%" stop-color="#581c87"/>
-              </linearGradient>
-            </defs>
-            <path d="M18 118 C22 92, 42 86, 60 86 C78 86, 98 92, 102 118 Z" fill="url(#oCoat)" stroke="#d8b4fe" stroke-width="1.5"/>
-            <polygon points="44,86 60,112 76,86" fill="#090617" stroke="#c084fc" stroke-width="1.2"/>
-            <rect x="51" y="70" width="18" height="20" rx="6" fill="#bd8258"/>
-            <path d="M39 46 C39 30, 81 30, 81 46 L79 65 C77 75, 68 81, 60 81 C52 81, 43 75, 41 65 Z" fill="url(#oSkin)"/>
-            <path d="M38 46 C37 25, 50 19, 61 20 C75 21, 83 29, 82 46 C79 34, 70 30, 60 30 C49 30, 41 35, 38 46 Z" fill="#1e1b4b"/>
-            <rect x="42" y="46" width="15" height="9" rx="2.5" fill="rgba(192,132,252,0.22)" stroke="#e9d5ff" stroke-width="1.4"/>
-            <rect x="63" y="46" width="15" height="9" rx="2.5" fill="rgba(192,132,252,0.22)" stroke="#e9d5ff" stroke-width="1.4"/>
-            <line x1="57" y1="50" x2="63" y2="50" stroke="#e9d5ff" stroke-width="1.5"/>
-            <circle cx="49.5" cy="50.5" r="1.8" fill="#d8b4fe"/>
-            <circle cx="70.5" cy="50.5" r="1.8" fill="#d8b4fe"/>
-            <path d="M53 69 L67 69" stroke="#6b3e21" stroke-width="2" stroke-linecap="round"/>
-          </svg>`
-      }
-    };
+    // Per-user isolated browser session memory
+    let currentMode = "omni";
+    let sessionHistory = JSON.parse(localStorage.getItem("vedra_session_history") || "[]");
+    let voiceReply = false;
+    let latestGeneratedCode = "";
 
-    function renderVirtualHumans(activeAgent = "JARVIS") {
-      const stage = document.getElementById("stage-portrait");
-      stage.innerHTML = VIRTUAL_HUMANS[activeAgent].svg + `<div class="scan-laser"></div>`;
-      ["JARVIS", "ATHENA", "ORACLE"].forEach(key => {
-        const mini = document.getElementById("mini-" + key);
-        if (mini) mini.innerHTML = VIRTUAL_HUMANS[key].svg;
-      });
-    }
-    renderVirtualHumans("JARVIS");
-
-    function openProfile(agentKey) {
-      playUiSound('click');
-      const data = VIRTUAL_HUMANS[agentKey];
-      const body = document.getElementById("profile-body");
-      body.innerHTML = `
-        <div class="dossier-hero">
-          <div class="dossier-avatar">${data.svg}</div>
-          <div>
-            <div style="font-family:'Orbitron',sans-serif;font-size:1.05rem;font-weight:900;color:#fff;">${data.name}</div>
-            <div style="font-size:0.78rem;color:#c084fc;font-weight:600;margin:2px 0;">${data.title}</div>
-            <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:#86efac;">● ${data.sync}</div>
-          </div>
-        </div>
-        <div class="stat-grid">
-          <div class="stat-box">
-            <div class="stat-label">Classification</div>
-            <div class="stat-val">${data.gender}</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Neural Voice</div>
-            <div class="stat-val">${data.voiceModel}</div>
-          </div>
-        </div>
-        <div class="stat-box" style="margin-bottom:12px;">
-          <div class="stat-label">Primary Directive</div>
-          <div class="stat-val" style="font-size:0.8rem;line-height:1.45;color:#e2e8f0;">${data.specialty}</div>
-        </div>
-        <div class="stat-box" style="margin-bottom:14px;">
-          <div class="stat-label">Persona Profile</div>
-          <div class="stat-val" style="font-size:0.8rem;line-height:1.45;color:#cbd5e1;font-weight:400;">${data.bio}</div>
-        </div>
-        <button class="hud-chip on game-btn" style="width:100%;padding:11px;justify-content:center;font-size:0.78rem;" onclick="closeProfile(); wakeAgent('${data.name}')">
-          ⚡ INITIATE DIRECT LINK WITH ${data.name}
-        </button>
-      `;
-      document.getElementById("profile-modal").style.display = "flex";
-    }
-
-    function closeProfile() {
-      document.getElementById("profile-modal").style.display = "none";
-    }
-
-    // =========================================================
-    // 2. SCI-FI SYNTHESIZER SOUND FX ENGINE
-    // =========================================================
-    let sfxEnabled = true;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    let audioCtx = null;
-
-    function playUiSound(type = 'hover') {
-      if (!sfxEnabled) return;
-      try {
-        if (!audioCtx) audioCtx = new AudioCtx();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        const now = audioCtx.currentTime;
-        if (type === 'hover') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(540, now);
-          osc.frequency.exponentialRampToValueAtTime(820, now + 0.04);
-          gain.gain.setValueAtTime(0.02, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-          osc.start(now);
-          osc.stop(now + 0.045);
-        } else if (type === 'click') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(340, now);
-          osc.frequency.exponentialRampToValueAtTime(960, now + 0.085);
-          gain.gain.setValueAtTime(0.06, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
-          osc.start(now);
-          osc.stop(now + 0.09);
-        } else if (type === 'interrupt') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(160, now + 0.12);
-          gain.gain.setValueAtTime(0.05, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-          osc.start(now);
-          osc.stop(now + 0.13);
-        } else if (type === 'boot') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(190, now);
-          osc.frequency.exponentialRampToValueAtTime(680, now + 0.22);
-          gain.gain.setValueAtTime(0.055, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-          osc.start(now);
-          osc.stop(now + 0.25);
-        }
-      } catch (e) {}
-    }
-
-    function toggleSfx() {
-      sfxEnabled = !sfxEnabled;
-      const btn = document.getElementById("sfx-btn");
-      btn.classList.toggle("on", sfxEnabled);
-      if (sfxEnabled) playUiSound('click');
-    }
-
-    // =========================================================
-    // 3. 4K HIGH-DPI CANVAS PHYSICS & CURSOR GRAVITY FIELD
-    // =========================================================
-    const canvas = document.getElementById("fx-canvas");
+    // Subtle animated background stars
+    const canvas = document.getElementById("bg-fx");
     const ctx = canvas.getContext("2d");
-    const cursorAura = document.getElementById("cursor-aura");
-
-    let dpr = Math.min(window.devicePixelRatio || 1, 3);
-    let viewW = window.innerWidth;
-    let viewH = window.innerHeight;
-    let pointer = { x: viewW / 2, y: viewH / 2 };
-    let particles = [];
-    let shockwaves = [];
-    let sparks = [];
-    let isSpeakingBoost = false;
-
-    function resize4KCanvas() {
-      dpr = Math.min(window.devicePixelRatio || 1, 3);
-      viewW = window.innerWidth;
-      viewH = window.innerHeight;
-      canvas.width = viewW * dpr;
-      canvas.height = viewH * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    function resizeBg() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
     }
-    window.addEventListener("resize", resize4KCanvas);
-    resize4KCanvas();
-
-    for (let i = 0; i < 72; i++) {
-      particles.push({
-        x: Math.random() * viewW,
-        y: Math.random() * viewH,
-        vx: (Math.random() - 0.5) * 0.65,
-        vy: (Math.random() - 0.5) * 0.65,
-        r: Math.random() * 2.1 + 0.8,
-        hue: Math.random() > 0.28 ? 276 : 222
-      });
-    }
-
-    function triggerShockwave(x, y) {
-      shockwaves.push({ x, y, r: 8, alpha: 0.9 });
-      for (let i = 0; i < 16; i++) {
-        const angle = (Math.PI * 2 * i) / 16 + Math.random() * 0.25;
-        const speed = Math.random() * 4.8 + 1.8;
-        sparks.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 1.0
-        });
-      }
-    }
-
-    function updatePointer(x, y) {
-      pointer.x = x;
-      pointer.y = y;
-      cursorAura.style.left = x + "px";
-      cursorAura.style.top = y + "px";
-    }
-
-    window.addEventListener("mousemove", (e) => {
-      updatePointer(e.clientX, e.clientY);
-
-      const btn = e.target.closest(".game-btn");
-      if (btn) {
-        const rect = btn.getBoundingClientRect();
-        btn.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-        btn.style.setProperty("--my", `${e.clientY - rect.top}px`);
-      }
-
-      document.querySelectorAll(".vh-card").forEach(card => {
-        const rect = card.getBoundingClientRect();
-        if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
-          const cx = rect.left + rect.width / 2;
-          const cy = rect.top + rect.height / 2;
-          const rotY = ((e.clientX - cx) / (rect.width / 2)) * 13;
-          const rotX = -((e.clientY - cy) / (rect.height / 2)) * 13;
-          card.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.04)`;
-        } else {
-          card.style.transform = "";
-        }
-      });
-    });
-
-    window.addEventListener("touchmove", (e) => {
-      if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-
-    window.addEventListener("pointerdown", (e) => {
-      updatePointer(e.clientX, e.clientY);
-      triggerShockwave(e.clientX, e.clientY);
-      if (e.target.closest(".game-btn")) playUiSound('click');
-    });
-
-    document.addEventListener("mouseover", (e) => {
-      if (e.target.closest(".game-btn")) playUiSound('hover');
-    });
-
-    function render4KLoop() {
-      ctx.clearRect(0, 0, viewW, viewH);
-      const speedMult = isSpeakingBoost ? 2.8 : 1.0;
-
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        const dxM = pointer.x - p.x;
-        const dyM = pointer.y - p.y;
-        const distM = Math.sqrt(dxM * dxM + dyM * dyM);
-
-        if (distM < 175 && distM > 1) {
-          const force = (175 - distM) / 175;
-          p.x += (dxM / distM) * force * 1.45;
-          p.y += (dyM / distM) * force * 1.45;
-
-          ctx.beginPath();
-          ctx.moveTo(pointer.x, pointer.y);
-          ctx.lineTo(p.x, p.y);
-          ctx.strokeStyle = `rgba(233, 213, 255, ${force * 0.48})`;
-          ctx.lineWidth = 1.15;
-          ctx.stroke();
-        }
-
-        p.x += p.vx * speedMult;
-        p.y += p.vy * speedMult;
-        if (p.x < 0 || p.x > viewW) p.vx *= -1;
-        if (p.y < 0 || p.y > viewH) p.vy *= -1;
-
+    window.addEventListener("resize", resizeBg);
+    resizeBg();
+    const dots = Array.from({ length: 45 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.8 + 0.5,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.4
+    }));
+    function animBg() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(192, 132, 252, 0.55)";
+      dots.forEach(d => {
+        d.x += d.vx; d.y += d.vy;
+        if (d.x < 0 || d.x > canvas.width) d.vx *= -1;
+        if (d.y < 0 || d.y > canvas.height) d.vy *= -1;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${p.hue}, 92%, 74%, 0.85)`;
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
         ctx.fill();
-
-        for (let j = i + 1; j < particles.length; j++) {
-          const p2 = particles[j];
-          const dx = p.x - p2.x;
-          const dy = p.y - p2.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 105) {
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = `rgba(147, 51, 234, ${(1 - dist / 105) * 0.26})`;
-            ctx.lineWidth = 0.95;
-            ctx.stroke();
-          }
-        }
-      }
-
-      for (let i = shockwaves.length - 1; i >= 0; i--) {
-        const sw = shockwaves[i];
-        sw.r += 6.8;
-        sw.alpha -= 0.032;
-        if (sw.alpha <= 0) {
-          shockwaves.splice(i, 1);
-          continue;
-        }
-        ctx.beginPath();
-        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(216, 180, 254, ${sw.alpha})`;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
-
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const sp = sparks[i];
-        sp.x += sp.vx;
-        sp.y += sp.vy;
-        sp.life -= 0.045;
-        if (sp.life <= 0) {
-          sparks.splice(i, 1);
-          continue;
-        }
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, 2, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(243, 232, 255, ${sp.life})`;
-        ctx.fill();
-      }
-
-      requestAnimationFrame(render4KLoop);
-    }
-    render4KLoop();
-
-    // =========================================================
-    // 4. EQUALIZER & WORKOUT REST TIMER
-    // =========================================================
-    const eqContainer = document.getElementById("eq-bars");
-    for (let i = 0; i < 28; i++) {
-      const bar = document.createElement("div");
-      bar.className = "spec-bar";
-      bar.style.animationDelay = `${(i % 7) * 0.07}s`;
-      eqContainer.appendChild(bar);
-    }
-
-    let restInterval = null;
-    let restSeconds = 45;
-    function toggleRestTimer() {
-      const btn = document.getElementById("rest-btn");
-      if (restInterval) {
-        clearInterval(restInterval);
-        restInterval = null;
-        restSeconds = 45;
-        btn.textContent = "45s";
-        btn.classList.remove("on");
-        return;
-      }
-      btn.classList.add("on");
-      restSeconds = 45;
-      btn.textContent = `${restSeconds}s`;
-      restInterval = setInterval(() => {
-        restSeconds--;
-        if (restSeconds <= 0) {
-          clearInterval(restInterval);
-          restInterval = null;
-          btn.textContent = "GO!";
-          playUiSound('boot');
-          setTimeout(() => { btn.textContent = "45s"; btn.classList.remove("on"); }, 2000);
-        } else {
-          btn.textContent = `${restSeconds}s`;
-        }
-      }, 1000);
-    }
-
-    // =========================================================
-    // 5. FULL-DUPLEX AUDIO & DIRECT GEMINI NATIVE VOICE ENGINE
-    // =========================================================
-    let voiceEnabled = true;
-    let playbackSpeed = 1.0;
-    let currentTab = 'tasks';
-    let cachedStatus = null;
-
-    let activeAbortController = null;
-    let activeSpeechId = 0;
-    let isAgentSpeaking = false;
-
-    const chatBox = document.getElementById("chat-box");
-    const msgInput = document.getElementById("msg-input");
-    const player = document.getElementById("player");
-    const orbEl = document.getElementById("ai-orb");
-    const holoStage = document.getElementById("holo-stage");
-    const orbStatus = document.getElementById("orb-status");
-    const micBtn = document.getElementById("mic-btn");
-
-    document.body.addEventListener("touchstart", () => {
-      if (player.paused && !player.src) player.play().catch(() => {});
-    }, { once: true });
-
-    function setVisualSpeaking(active) {
-      isSpeakingBoost = active;
-      isAgentSpeaking = active;
-      if (active) {
-        orbEl.classList.add("speaking");
-        holoStage.classList.add("vocalizing");
-      } else {
-        orbEl.classList.remove("speaking");
-        holoStage.classList.remove("vocalizing");
-      }
-    }
-
-    function interruptAllSpeech() {
-      activeSpeechId++;
-      if (activeAbortController) {
-        activeAbortController.abort();
-        activeAbortController = null;
-      }
-      if (!player.paused) {
-        player.pause();
-        player.currentTime = 0;
-      }
-      setVisualSpeaking(false);
-      if (continuousMicActive) {
-        orbStatus.textContent = "NEURAL MIC ACTIVE • LISTENING...";
-      } else {
-        orbStatus.textContent = "INTERRUPTED • READY";
-      }
-    }
-
-    function setActiveTheme(agent) {
-      document.querySelectorAll(".vh-card").forEach(c => c.classList.remove("selected"));
-      const card = document.getElementById("card-" + agent);
-      if (card) card.classList.add("selected");
-
-      renderVirtualHumans(agent);
-
-      const root = document.documentElement;
-      if (agent === "ATHENA") {
-        root.style.setProperty("--active-color", "#fb7185");
-        root.style.setProperty("--active-rgb", "251, 113, 133");
-      } else if (agent === "ORACLE") {
-        root.style.setProperty("--active-color", "#d8b4fe");
-        root.style.setProperty("--active-rgb", "216, 180, 254");
-      } else {
-        root.style.setProperty("--active-color", "#818cf8");
-        root.style.setProperty("--active-rgb", "129, 140, 248");
-      }
-    }
-
-    function toggleVoice() {
-      voiceEnabled = !voiceEnabled;
-      const btn = document.getElementById("voice-btn");
-      btn.textContent = voiceEnabled ? "🔊" : "🔇";
-      btn.classList.toggle("on", voiceEnabled);
-      if (!voiceEnabled) interruptAllSpeech();
-    }
-
-    function cycleSpeed() {
-      const speeds = [1.0, 1.15, 1.3];
-      playbackSpeed = speeds[(speeds.indexOf(playbackSpeed) + 1) % speeds.length];
-      player.playbackRate = playbackSpeed;
-      document.getElementById("speed-btn").textContent = playbackSpeed.toFixed(1) + "x";
-    }
-
-    function clearChatUI() {
-      chatBox.innerHTML = "";
-    }
-
-    function appendMessage(sender, text, isUser = false, audioUrl = null) {
-      const div = document.createElement("div");
-      div.className = "msg " + (isUser ? "user" : "agent");
-
-      if (isUser) {
-        div.textContent = text;
-      } else {
-        const audioBtn = audioUrl
-          ? `<button class="replay-pill game-btn" onclick="interruptAllSpeech(); playAudio('${audioUrl}', '${sender}')">▶ REPLAY</button>`
-          : "";
-        div.innerHTML = `
-          <div class="msg-head">
-            <span class="tag-name tag-${sender}">${sender}</span>
-            ${audioBtn}
-          </div>
-          <div>${text}</div>
-        `;
-      }
-      chatBox.appendChild(div);
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    function playAudio(url, agentName = "JARVIS", speechToken = activeSpeechId) {
-      return new Promise((resolve) => {
-        if (!url || speechToken !== activeSpeechId) return resolve();
-        setActiveTheme(agentName);
-        setVisualSpeaking(true);
-        orbStatus.textContent = `${agentName} VOCALIZING (SPEAK TO INTERRUPT)...`;
-        player.src = url;
-        player.playbackRate = playbackSpeed;
-
-        const finish = () => {
-          if (speechToken === activeSpeechId) {
-            setVisualSpeaking(false);
-            orbStatus.textContent = continuousMicActive
-              ? `${agentName} • NEURAL MIC LISTENING`
-              : `${agentName} • STANDBY`;
-          }
-          resolve();
-        };
-
-        player.onended = finish;
-        player.onerror = finish;
-        player.play().catch(finish);
       });
+      requestAnimationFrame(animBg);
     }
+    animBg();
 
-    function wakeAgent(name) {
-      interruptAllSpeech();
-      setActiveTheme(name.toUpperCase());
-      msgInput.value = name;
-      sendMessage();
-    }
-
-    function sendQuick(text) {
-      interruptAllSpeech();
-      msgInput.value = text;
-      sendMessage();
-    }
-
-    async function sendMessage(overrideText = null) {
-      const text = (overrideText !== null ? overrideText : msgInput.value).trim();
-      if (!text) return;
-
-      interruptAllSpeech();
-      const mySpeechToken = ++activeSpeechId;
-      activeAbortController = new AbortController();
-
-      msgInput.value = "";
-      appendMessage("You", text, true);
-      orbStatus.textContent = "ROUTING TO AGENT...";
-
-      const typingDiv = document.createElement("div");
-      typingDiv.className = "msg agent";
-      typingDiv.style.color = "#e9d5ff";
-      typingDiv.style.fontSize = "0.82rem";
-      typingDiv.textContent = "⚡ Neural Core computing...";
-      chatBox.appendChild(typingDiv);
-      chatBox.scrollTop = chatBox.scrollHeight;
-
-      try {
-        const res = await fetch("/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, voice_enabled: voiceEnabled }),
-          signal: activeAbortController.signal
-        });
-        const data = await res.json();
-        if (typingDiv.parentNode) chatBox.removeChild(typingDiv);
-
-        if (mySpeechToken !== activeSpeechId) return;
-
-        for (const item of data.responses) {
-          if (mySpeechToken !== activeSpeechId) break;
-          setActiveTheme(item.agent);
-          appendMessage(item.agent, item.text, false, item.audio_url);
-          if (voiceEnabled && item.audio_url) {
-            await playAudio(item.audio_url, item.agent, mySpeechToken);
-          }
-        }
-      } catch (err) {
-        if (typingDiv.parentNode) chatBox.removeChild(typingDiv);
-        if (err.name === "AbortError") return;
-        orbStatus.textContent = "SIGNAL INTERRUPTED";
-        appendMessage("SYSTEM", "Connection error: " + err.message, false);
-      }
-    }
-
-    // =========================================================
-    // 6. HIGH-ACCURACY CONTINUOUS GEMINI AUDIO RECORDER (VAD)
-    // =========================================================
-    let continuousMicActive = false;
-    let micStream = null;
-    let vadAudioCtx = null;
-    let vadAnalyser = null;
-    let vadRafId = null;
-    let mediaRecorder = null;
-    let audioChunks = [];
-    let isCurrentlyRecording = false;
-    let silenceStartTime = 0;
-    let speechStartTime = 0;
-
-    async function toggleContinuousMic() {
-      if (continuousMicActive) {
-        stopContinuousMic();
-      } else {
-        await startContinuousMic();
-      }
-    }
-
-    function stopContinuousMic() {
-      continuousMicActive = false;
-      isCurrentlyRecording = false;
-      micBtn.classList.remove("live-loop");
-      orbEl.classList.remove("listening");
-      if (vadRafId) cancelAnimationFrame(vadRafId);
-      if (mediaRecorder && mediaRecorder.state !== "inactive") {
-        try { mediaRecorder.stop(); } catch (e) {}
-      }
-      if (micStream) {
-        micStream.getTracks().forEach(t => t.stop());
-        micStream = null;
-      }
-      if (vadAudioCtx) {
-        vadAudioCtx.close().catch(() => {});
-        vadAudioCtx = null;
-      }
-      msgInput.placeholder = "Tap 🎤 once to speak naturally...";
-      orbStatus.textContent = "MIC OFF • TAP 🎤 TO RESUME";
-      playUiSound('interrupt');
-    }
-
-    async function startContinuousMic() {
-      try {
-        micStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true
-          }
-        });
-      } catch (err) {
-        alert("Mic access denied or unavailable! Please allow microphone permission in your browser.");
-        return;
-      }
-
-      continuousMicActive = true;
-      micBtn.classList.add("live-loop");
-      orbEl.classList.add("listening");
-      msgInput.placeholder = "🎙️ Neural Audio Active • Speak Hindi/Gujlish/English...";
-      orbStatus.textContent = "NEURAL AUDIO ON • SPEAK ANYTIME";
-      playUiSound('boot');
-
-      vadAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const source = vadAudioCtx.createMediaStreamSource(micStream);
-      vadAnalyser = vadAudioCtx.createAnalyser();
-      vadAnalyser.fftSize = 512;
-      source.connect(vadAnalyser);
-
-      const dataArray = new Uint8Array(vadAnalyser.frequencyBinCount);
-
-      function monitorVoiceActivity() {
-        if (!continuousMicActive) return;
-
-        vadAnalyser.getByteFrequencyData(dataArray);
-        let sum = 0;
-        for (let i = 0; i < dataArray.length; i++) {
-          sum += dataArray[i];
-        }
-        const avgVolume = sum / dataArray.length;
-
-        // Jab agent speaker par bol raha ho toh thoda higher threshold rakhte hain taaki echo na pakde
-        const voiceThreshold = isAgentSpeaking ? 28 : 16;
-        const now = Date.now();
-
-        if (avgVolume > voiceThreshold) {
-          silenceStartTime = 0;
-          if (!isCurrentlyRecording) {
-            // User ne bolna shuru kiya -> agar koi agent bol raha hai toh TURANT CHUP (Barge-In)!
-            if (isAgentSpeaking || activeAbortController) {
-              playUiSound('interrupt');
-              interruptAllSpeech();
-            }
-            beginAudioClip();
-          }
-        } else if (isCurrentlyRecording) {
-          if (silenceStartTime === 0) {
-            silenceStartTime = now;
-          } else if (now - silenceStartTime > 950) {
-            // 0.95 second silence ke baad audio clip Gemini ko bhej do!
-            finishAndSendAudioClip();
-          }
-        }
-
-        vadRafId = requestAnimationFrame(monitorVoiceActivity);
-      }
-
-      monitorVoiceActivity();
-    }
-
-    function beginAudioClip() {
-      if (!micStream || isCurrentlyRecording) return;
-      isCurrentlyRecording = true;
-      speechStartTime = Date.now();
-      audioChunks = [];
-      orbStatus.textContent = "HEARING SIR (NEURAL CAPTURE)...";
-
-      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-        ? "audio/webm;codecs=opus"
-        : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
-
-      mediaRecorder = mimeType
-        ? new MediaRecorder(micStream, { mimeType })
-        : new MediaRecorder(micStream);
-
-      mediaRecorder.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) audioChunks.push(e.data);
-      };
-
-      mediaRecorder.onstop = async () => {
-        const duration = Date.now() - speechStartTime;
-        if (!continuousMicActive || duration < 420 || audioChunks.length === 0) {
-          if (continuousMicActive) orbStatus.textContent = "NEURAL AUDIO ON • SPEAK ANYTIME";
-          return;
-        }
-
-        const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-        await uploadVoiceToGemini(blob);
-      };
-
-      mediaRecorder.start();
-    }
-
-    function finishAndSendAudioClip() {
-      if (!isCurrentlyRecording) return;
-      isCurrentlyRecording = false;
-      silenceStartTime = 0;
-      if (mediaRecorder && mediaRecorder.state !== "inactive") {
-        try { mediaRecorder.stop(); } catch (e) {}
-      }
-    }
-
-    async function uploadVoiceToGemini(audioBlob) {
-      interruptAllSpeech();
-      const mySpeechToken = ++activeSpeechId;
-      activeAbortController = new AbortController();
-
-      orbStatus.textContent = "DECODING VOICE WITH GEMINI...";
-
-      const typingDiv = document.createElement("div");
-      typingDiv.className = "msg agent";
-      typingDiv.style.color = "#e9d5ff";
-      typingDiv.style.fontSize = "0.82rem";
-      typingDiv.textContent = "🎙️ Neural Audio decoding...";
-      chatBox.appendChild(typingDiv);
-      chatBox.scrollTop = chatBox.scrollHeight;
-
-      try {
-        const formData = new FormData();
-        formData.append("audio", audioBlob, "voice.webm");
-        formData.append("voice_enabled", voiceEnabled ? "true" : "false");
-
-        const res = await fetch("/voice-chat", {
-          method: "POST",
-          body: formData,
-          signal: activeAbortController.signal
-        });
-        const data = await res.json();
-        if (typingDiv.parentNode) chatBox.removeChild(typingDiv);
-
-        if (mySpeechToken !== activeSpeechId) return;
-
-        if (!data.transcript) {
-          orbStatus.textContent = continuousMicActive ? "NEURAL AUDIO ON • SPEAK ANYTIME" : "STANDBY";
-          return;
-        }
-
-        appendMessage("You", data.transcript, true);
-
-        for (const item of data.responses) {
-          if (mySpeechToken !== activeSpeechId) break;
-          setActiveTheme(item.agent);
-          appendMessage(item.agent, item.text, false, item.audio_url);
-          if (voiceEnabled && item.audio_url) {
-            await playAudio(item.audio_url, item.agent, mySpeechToken);
-          }
-        }
-      } catch (err) {
-        if (typingDiv.parentNode) chatBox.removeChild(typingDiv);
-        if (err.name === "AbortError") return;
-        orbStatus.textContent = "NEURAL AUDIO READY";
-      }
-    }
-
-    // =========================================================
-    // 7. COMMAND HUB DRAWER
-    // =========================================================
-    async function openDrawer(tab = 'tasks') {
-      document.getElementById("drawer-overlay").style.display = "flex";
-      await refreshStatus();
-      switchTab(tab);
-    }
-
-    function closeDrawer() {
-      document.getElementById("drawer-overlay").style.display = "none";
-    }
-
-    async function refreshStatus() {
-      const res = await fetch("/status");
-      cachedStatus = await res.json();
-      if (cachedStatus.period) {
-        document.getElementById("clock-badge").textContent = cachedStatus.period.toUpperCase() + " • 4K OS";
-      }
-    }
-
-    function switchTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    function switchStudio(tab) {
+      document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
       document.getElementById("tab-" + tab).classList.add("active");
 
-      const body = document.getElementById("drawer-body");
-      if (!cachedStatus) return;
-
-      if (tab === "tasks") {
-        const items = cachedStatus.tasks.map(t => `
-          <div class="data-item">
-            <div><strong>${t.task}</strong><div style="font-size:0.72rem;color:#94a3b8;">${t.due}</div></div>
-            <button class="done-btn game-btn" onclick="completeTask(${t.id})">✓ DONE</button>
-          </div>
-        `).join("");
-        body.innerHTML = `
-          <div class="add-task-row">
-            <input id="new-task-input" placeholder="Add new mission or task..." />
-            <button class="hud-chip on game-btn" onclick="createTask()">+ ADD</button>
-          </div>
-          ${items || "<div style='color:#94a3b8;font-size:0.84rem;'>All missions clear Sir.</div>"}
-        `;
-      } else if (tab === "workouts") {
-        body.innerHTML = cachedStatus.workouts.length
-          ? cachedStatus.workouts.map(w => `
-              <div class="data-item">
-                <div><strong>${w.summary}</strong><div style="font-size:0.72rem;color:#fda4af;">${w.date} • ${w.duration}</div></div>
-              </div>
-            `).join("")
-          : "<div style='color:#94a3b8;font-size:0.84rem;'>No workouts logged yet.</div>";
-      } else if (tab === "memories") {
-        body.innerHTML = cachedStatus.memories.length
-          ? cachedStatus.memories.map(m => `
-              <div class="data-item">
-                <div><span style="color:#d8b4fe;font-size:0.7rem;text-transform:uppercase;">[${m.category}]</span> ${m.fact}</div>
-              </div>
-            `).join("")
-          : "<div style='color:#94a3b8;font-size:0.84rem;'>No saved memories yet.</div>";
+      document.querySelectorAll(".workspace").forEach(w => w.classList.remove("active"));
+      if (tab === "image") {
+        document.getElementById("ws-image").classList.add("active");
+      } else if (tab === "video") {
+        document.getElementById("ws-video").classList.add("active");
+      } else {
+        currentMode = tab; // 'omni' or 'code'
+        document.getElementById("ws-chat").classList.add("active");
+        document.getElementById("chat-input").placeholder = tab === "code"
+          ? "Describe the website or full-stack app you want VEDRA AI to build..."
+          : "Ask VEDRA AI anything...";
       }
     }
 
-    async function createTask() {
-      const inp = document.getElementById("new-task-input");
-      if (!inp || !inp.value.trim()) return;
-      await fetch("/tasks/add", {
+    function toggleVoiceReply() {
+      voiceReply = !voiceReply;
+      const btn = document.getElementById("voice-toggle");
+      btn.textContent = voiceReply ? "🔊 Voice On" : "🔇 Voice Off";
+      btn.classList.toggle("active", voiceReply);
+    }
+
+    function newSession() {
+      sessionHistory = [];
+      localStorage.removeItem("vedra_session_history");
+      document.getElementById("chat-feed").innerHTML = `
+        <div class="hero-card">
+          <h2>Fresh VEDRA AI Session</h2>
+          <p>Your private workspace is ready. Ask anything, generate 4K visuals, or build full-stack apps.</p>
+        </div>`;
+    }
+
+    function quickPrompt(mode, text) {
+      switchStudio(mode);
+      document.getElementById("chat-input").value = text;
+      sendChat();
+    }
+
+    function extractHtmlBlock(text) {
+      const match = text.match(/```html\s*([\s\S]*?)```/i) || text.match(/```\s*(<!DOCTYPE html[\s\S]*?)```/i);
+      return match ? match[1].trim() : null;
+    }
+
+    function appendBubble(role, text) {
+      const feed = document.getElementById("chat-feed");
+      const div = document.createElement("div");
+      div.className = "bubble " + role;
+
+      if (role === "user") {
+        div.textContent = text;
+      } else {
+        const htmlCode = extractHtmlBlock(text);
+        let extraBtns = "";
+        if (htmlCode) {
+          latestGeneratedCode = htmlCode;
+          extraBtns = `
+            <div class="code-actions">
+              <button class="action-tag" onclick="openLivePreview()">▶ Live Preview App</button>
+              <button class="action-tag" onclick="downloadZipProject()">⬇ Download .ZIP Project</button>
+            </div>`;
+        }
+        div.innerHTML = `
+          <div class="ai-badge"><span>VEDRA AI</span><span>OMNI-CORE</span></div>
+          <div>${escapeHtml(text)}</div>
+          ${extraBtns}
+        `;
+      }
+      feed.appendChild(div);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    async function sendChat() {
+      const inp = document.getElementById("chat-input");
+      const msg = inp.value.trim();
+      if (!msg) return;
+      inp.value = "";
+
+      appendBubble("user", msg);
+      sessionHistory.push({ role: "user", content: msg });
+
+      const feed = document.getElementById("chat-feed");
+      const loader = document.createElement("div");
+      loader.className = "bubble ai";
+      loader.textContent = "⚡ VEDRA AI is computing...";
+      feed.appendChild(loader);
+      feed.scrollTop = feed.scrollHeight;
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: msg,
+            mode: currentMode,
+            history: sessionHistory,
+            voice_enabled: voiceReply
+          })
+        });
+        const data = await res.json();
+        feed.removeChild(loader);
+
+        if (!res.ok) throw new Error(data.detail || "Request failed");
+
+        appendBubble("ai", data.reply);
+        sessionHistory.push({ role: "assistant", content: data.reply });
+        localStorage.setItem("vedra_session_history", JSON.stringify(sessionHistory.slice(-16)));
+
+        if (voiceReply && data.audio_url) {
+          const player = document.getElementById("tts-player");
+          player.src = data.audio_url;
+          player.play().catch(() => {});
+        }
+      } catch (err) {
+        if (loader.parentNode) feed.removeChild(loader);
+        appendBubble("ai", "Error: " + err.message);
+      }
+    }
+
+    function openLivePreview() {
+      if (!latestGeneratedCode) return;
+      const modal = document.getElementById("preview-modal");
+      const iframe = document.getElementById("live-iframe");
+      modal.style.display = "flex";
+      iframe.srcdoc = latestGeneratedCode;
+    }
+
+    function closePreview() {
+      document.getElementById("preview-modal").style.display = "none";
+    }
+
+    async function downloadZipProject() {
+      if (!latestGeneratedCode) return;
+      const res = await fetch("/api/export-zip", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ task: inp.value.trim(), due: "Today" })
+        body: JSON.stringify({
+          project_name: "vedra-ai-app",
+          code: latestGeneratedCode,
+          filename: "index.html"
+        })
       });
-      await refreshStatus();
-      switchTab("tasks");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "vedra-ai-app.zip";
+      a.click();
     }
 
-    async function completeTask(id) {
-      await fetch(`/tasks/complete/${id}`, { method: "POST" });
-      await refreshStatus();
-      switchTab("tasks");
+    // 4K Image Studio
+    async function generateImage() {
+      const prompt = document.getElementById("img-prompt").value.trim();
+      if (!prompt) return alert("Please enter an image prompt first.");
+      const btn = document.getElementById("gen-img-btn");
+      const resBox = document.getElementById("img-result");
+
+      btn.disabled = true;
+      btn.textContent = "⏳ RENDERING 4K IMAGE...";
+      resBox.innerHTML = "<p style='color:#c084fc;'>Synthesizing pixels & applying VEDRA AI studio stamp...</p>";
+
+      try {
+        const res = await fetch("/api/generate-image", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt,
+            aspect_ratio: document.getElementById("img-ratio").value,
+            style: document.getElementById("img-style").value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Image generation failed");
+
+        resBox.innerHTML = `
+          <img src="${data.image_url}" alt="VEDRA AI Generated" />
+          <div style="margin-top:12px;">
+            <a href="${data.image_url}" download="${data.filename}" class="action-tag" style="text-decoration:none;display:inline-block;">
+              ⬇ Download Official VEDRA AI Image
+            </a>
+          </div>`;
+      } catch (err) {
+        resBox.innerHTML = `<p style='color:#fda4af;'>${err.message}</p>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ GENERATE WITH VEDRA AI";
+      }
     }
 
-    refreshStatus().catch(() => {});
+    // Video Studio
+    async function runVideoStudio() {
+      const instructions = document.getElementById("vid-prompt").value.trim();
+      if (!instructions) return alert("Describe how you want to create or edit the video.");
+      const btn = document.getElementById("gen-vid-btn");
+      const out = document.getElementById("vid-result");
+      const fileInp = document.getElementById("vid-file");
+
+      btn.disabled = true;
+      btn.textContent = "⏳ BUILDING CUT-SHEET...";
+      out.textContent = "Analyzing timeline & generating production script...";
+
+      try {
+        const fd = new FormData();
+        fd.append("instructions", instructions);
+        if (fileInp.files[0]) fd.append("file", fileInp.files[0]);
+
+        const res = await fetch("/api/video-edit-plan", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Video studio error");
+        out.textContent = data.plan;
+      } catch (err) {
+        out.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🎬 GENERATE VIDEO EDIT & CUT-SHEET";
+      }
+    }
+
+    // Tap-to-Speak Multilingual Mic
+    let mediaRec = null;
+    let chunks = [];
+    let isRec = false;
+
+    async function toggleMic() {
+      const btn = document.getElementById("mic-btn");
+      if (isRec && mediaRec) {
+        mediaRec.stop();
+        isRec = false;
+        btn.classList.remove("recording");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunks = [];
+        mediaRec = new MediaRecorder(stream);
+        mediaRec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        mediaRec.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(chunks, { type: "audio/webm" });
+          const fd = new FormData();
+          fd.append("audio", blob, "speech.webm");
+          const res = await fetch("/api/voice-transcribe", { method: "POST", body: fd });
+          const data = await res.json();
+          if (data.text) {
+            document.getElementById("chat-input").value = data.text;
+            sendChat();
+          }
+        };
+        mediaRec.start();
+        isRec = true;
+        btn.classList.add("recording");
+      } catch (e) {
+        alert("Microphone permission needed.");
+      }
+    }
   </script>
 </body>
 </html>
