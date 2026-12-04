@@ -7,13 +7,13 @@
   <title>VEDRA AI</title>
   <style>
     :root {
-      --bg-main: #0b0b0f;
-      --bg-sidebar: #111116;
+      --bg-main: #09090b;
+      --bg-sidebar: #101014;
       --bg-surface: #18181f;
-      --bg-surface-hover: #22222b;
-      --bg-input: #1c1c24;
-      --border: rgba(255, 255, 255, 0.09);
-      --border-focus: rgba(168, 85, 247, 0.55);
+      --bg-hover: #22222b;
+      --bg-input: #1b1b22;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
       --text-primary: #f4f4f6;
       --text-secondary: #a1a1aa;
       --text-muted: #71717a;
@@ -31,7 +31,7 @@
     }
 
     body {
-      background-color: var(--bg-main);
+      background: var(--bg-main);
       color: var(--text-primary);
       height: 100dvh;
       display: flex;
@@ -39,10 +39,10 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Left Navigation Sidebar (ChatGPT / Gemini Style) */
+    /* Left Sidebar (ChatGPT / Gemini Style) */
     .sidebar {
-      width: 260px;
-      background-color: var(--bg-sidebar);
+      width: 268px;
+      background: var(--bg-sidebar);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -52,24 +52,23 @@
       flex-shrink: 0;
     }
 
-    .brand-row {
+    .sidebar-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 8px 14px;
+      padding: 2px 6px 14px;
     }
 
-    .brand-logo {
+    .brand {
       display: flex;
       align-items: center;
       gap: 10px;
       font-weight: 700;
-      font-size: 1.05rem;
-      letter-spacing: 0.4px;
-      color: var(--text-primary);
+      font-size: 1rem;
+      letter-spacing: 0.3px;
     }
 
-    .logo-mark {
+    .brand-icon {
       width: 28px;
       height: 28px;
       border-radius: 8px;
@@ -84,82 +83,115 @@
       width: 100%;
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
       padding: 10px 12px;
       border-radius: 10px;
       background: var(--bg-surface);
       border: 1px solid var(--border);
       color: var(--text-primary);
-      font-size: 0.875rem;
+      font-size: 0.86rem;
       font-weight: 500;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-      margin-bottom: 18px;
+      transition: all 0.15s ease;
+      margin-bottom: 16px;
     }
     .new-chat-btn:hover {
-      background: var(--bg-surface-hover);
-      border-color: rgba(255, 255, 255, 0.18);
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
     }
 
-    .nav-section-label {
-      font-size: 0.7rem;
+    .sec-label {
+      font-size: 0.68rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-muted);
-      padding: 0 10px 8px;
+      padding: 0 10px 6px;
     }
 
-    .nav-list {
+    .nav-group {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      flex: 1;
+      gap: 3px;
+      margin-bottom: 18px;
     }
 
-    .nav-item {
+    .nav-btn {
       width: 100%;
       display: flex;
       align-items: center;
-      gap: 11px;
-      padding: 10px 12px;
-      border-radius: 10px;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
       background: transparent;
       border: 1px solid transparent;
       color: var(--text-secondary);
-      font-size: 0.875rem;
+      font-size: 0.85rem;
       font-weight: 500;
       cursor: pointer;
       text-align: left;
       transition: all 0.15s ease;
     }
-    .nav-item:hover {
+    .nav-btn:hover {
       background: var(--bg-surface);
       color: var(--text-primary);
     }
-    .nav-item.active {
+    .nav-btn.active {
       background: var(--accent-soft);
-      border-color: rgba(168, 85, 247, 0.3);
-      color: #ffffff;
+      border-color: rgba(168, 85, 247, 0.28);
+      color: #fff;
     }
-    .nav-item svg {
-      width: 18px;
-      height: 18px;
+    .nav-btn svg {
+      width: 16px;
+      height: 16px;
       flex-shrink: 0;
-      opacity: 0.85;
-    }
-    .nav-item.active svg {
-      color: var(--accent-glow);
-      opacity: 1;
     }
 
-    .sidebar-footer {
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
+    /* Saved Chats List */
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
+      gap: 2px;
+      padding-right: 2px;
+    }
+    .history-list::-webkit-scrollbar { width: 4px; }
+    .history-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+
+    .chat-thread-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
       gap: 6px;
     }
+    .chat-thread-item:hover, .chat-thread-item.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+    .thread-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .del-thread {
+      opacity: 0;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 4px;
+      font-size: 0.78rem;
+    }
+    .chat-thread-item:hover .del-thread { opacity: 1; }
+    .del-thread:hover { color: #f87171; }
 
     /* Main Content Stage */
     .main-stage {
@@ -168,12 +200,11 @@
       flex-direction: column;
       height: 100dvh;
       min-width: 0;
-      position: relative;
       background: var(--bg-main);
     }
 
     .topbar {
-      height: 56px;
+      height: 54px;
       padding: 0 18px;
       display: flex;
       align-items: center;
@@ -185,61 +216,34 @@
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .menu-toggle {
+    .menu-btn {
       display: none;
       background: transparent;
       border: 1px solid var(--border);
       color: var(--text-primary);
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 8px;
       align-items: center;
       justify-content: center;
       cursor: pointer;
     }
 
-    .model-badge {
+    .model-label {
       display: flex;
       align-items: center;
       gap: 8px;
       font-size: 0.92rem;
       font-weight: 600;
-      color: var(--text-primary);
-      padding: 6px 10px;
-      border-radius: 8px;
     }
-    .status-dot {
+    .online-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: #10b981;
-    }
-
-    .icon-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      font-size: 0.8rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .icon-pill:hover {
-      background: var(--bg-surface-hover);
-      color: var(--text-primary);
-    }
-    .icon-pill.active {
-      background: var(--accent-soft);
-      border-color: rgba(168, 85, 247, 0.45);
-      color: #f3e8ff;
     }
 
     /* Views */
@@ -249,99 +253,83 @@
       flex-direction: column;
       overflow: hidden;
     }
-    .view-panel.active {
-      display: flex;
-    }
+    .view-panel.active { display: flex; }
 
-    /* Centered Conversation Stream */
     .chat-scroll {
       flex: 1;
       overflow-y: auto;
       padding: 24px 16px;
     }
     .chat-container {
-      max-width: 780px;
+      max-width: 760px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 22px;
     }
 
-    /* Clean Empty State (Like Gemini / ChatGPT) */
-    .welcome-screen {
+    /* Empty Welcome State */
+    .welcome-box {
       margin: auto;
-      max-width: 720px;
+      max-width: 680px;
       width: 100%;
-      padding: 40px 12px 12px;
+      padding: 44px 12px 12px;
       text-align: center;
     }
-    .welcome-title {
-      font-size: 1.85rem;
+    .welcome-box h1 {
+      font-size: 1.8rem;
       font-weight: 600;
       letter-spacing: -0.02em;
       background: linear-gradient(90deg, #ffffff 0%, #d8b4fe 60%, #818cf8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
-    .welcome-sub {
-      font-size: 0.95rem;
+    .welcome-box p {
+      font-size: 0.94rem;
       color: var(--text-secondary);
-      margin-bottom: 32px;
+      margin-bottom: 30px;
     }
 
-    .prompt-suggestions {
+    .suggest-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
       text-align: left;
     }
-    @media (max-width: 640px) {
-      .prompt-suggestions { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 640px) { .suggest-grid { grid-template-columns: 1fr; } }
 
-    .suggestion-card {
+    .suggest-card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 15px 16px;
+      padding: 14px 16px;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: all 0.15s ease;
     }
-    .suggestion-card:hover {
-      background: var(--bg-surface-hover);
-      border-color: rgba(168, 85, 247, 0.4);
+    .suggest-card:hover {
+      background: var(--bg-hover);
+      border-color: rgba(168, 85, 247, 0.38);
     }
-    .suggestion-head {
+    .suggest-head {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.875rem;
+      font-size: 0.86rem;
       font-weight: 600;
-      color: var(--text-primary);
       margin-bottom: 4px;
     }
-    .suggestion-head svg {
-      width: 16px;
-      height: 16px;
-      color: var(--accent-glow);
-    }
-    .suggestion-body {
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-      line-height: 1.4;
-    }
+    .suggest-head svg { width: 15px; height: 15px; color: var(--accent-glow); }
+    .suggest-sub { font-size: 0.79rem; color: var(--text-secondary); line-height: 1.4; }
 
-    /* Message Rows */
+    /* Chat Messages */
     .msg-row {
       display: flex;
       gap: 14px;
       align-items: flex-start;
     }
-    .msg-row.user {
-      justify-content: flex-end;
-    }
-    .avatar-ai {
+    .msg-row.user { justify-content: flex-end; }
+    .ai-avatar {
       width: 30px;
       height: 30px;
       border-radius: 8px;
@@ -352,99 +340,110 @@
       flex-shrink: 0;
       margin-top: 2px;
     }
-    .user-pill {
-      background: var(--bg-surface-hover);
+    .user-bubble {
+      background: var(--bg-hover);
       border: 1px solid var(--border);
-      color: var(--text-primary);
-      padding: 12px 16px;
+      padding: 11px 16px;
       border-radius: 18px;
       border-bottom-right-radius: 4px;
       max-width: 78%;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       line-height: 1.55;
       white-space: pre-wrap;
     }
-    .ai-content {
+    .ai-body {
       flex: 1;
       min-width: 0;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       line-height: 1.68;
-      color: var(--text-primary);
     }
-    .ai-content p {
-      margin-bottom: 10px;
-      white-space: pre-wrap;
+    .ai-body p { margin-bottom: 10px; white-space: pre-wrap; }
+
+    .generated-img-card {
+      margin-top: 8px;
+      max-width: 440px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+    }
+    .generated-img-card img {
+      width: 100%;
+      display: block;
+    }
+    .img-card-bar {
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
     }
 
-    /* Code Block Styling */
-    .code-block {
+    .code-box {
       margin: 12px 0;
-      background: #07070a;
+      background: #060609;
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
     }
-    .code-header {
+    .code-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 14px;
-      background: #13131a;
+      padding: 7px 14px;
+      background: #121218;
       border-bottom: 1px solid var(--border);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-secondary);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
-    .code-block pre {
+    .code-box pre {
       padding: 14px;
       overflow-x: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.82rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.81rem;
       line-height: 1.55;
       color: #e4e4e7;
     }
-    .mini-action {
+
+    .btn-sm {
       background: var(--bg-surface);
       border: 1px solid var(--border);
       color: var(--text-primary);
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 0.75rem;
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 500;
       cursor: pointer;
+      text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 5px;
     }
-    .mini-action:hover {
-      background: var(--bg-surface-hover);
-    }
-    .mini-action.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .btn-sm:hover { background: var(--bg-hover); }
+    .btn-sm.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-    /* Bottom Floating Composer (ChatGPT / Gemini Pill) */
-    .composer-wrap {
+    /* Bottom Floating Composer (ChatGPT Style) */
+    .composer-area {
       padding: 10px 16px 20px;
       background: var(--bg-main);
     }
-    .composer-box {
-      max-width: 780px;
+    .composer-pill {
+      max-width: 760px;
       margin: 0 auto;
       background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 8px 12px 8px 18px;
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      padding: 7px 10px 7px 18px;
       display: flex;
       align-items: center;
       gap: 8px;
       transition: border-color 0.2s ease;
     }
-    .composer-box:focus-within {
-      border-color: var(--border-focus);
-    }
-    .composer-input {
+    .composer-pill:focus-within { border-color: rgba(168, 85, 247, 0.6); }
+
+    .prompt-field {
       flex: 1;
       background: transparent;
       border: none;
@@ -453,72 +452,177 @@
       font-size: 0.95rem;
       padding: 8px 0;
     }
-    .composer-input::placeholder {
-      color: var(--text-muted);
+    .prompt-field::placeholder { color: var(--text-muted); }
+
+    /* ChatGPT-Style Voice Mode Trigger Button */
+    .voice-mode-trigger {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
     }
-    .round-icon-btn {
-      width: 36px;
-      height: 36px;
+    .voice-mode-trigger:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-glow);
+      color: #fff;
+    }
+
+    .send-trigger {
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: none;
-      background: transparent;
+      background: #ffffff;
+      color: #09090b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+      flex-shrink: 0;
+    }
+    .send-trigger:hover { background: #e4e4e7; transform: scale(1.04); }
+
+    /* =========================================================
+       CHATGPT-STYLE FULL-SCREEN LIVE VOICE OVERLAY
+       ========================================================= */
+    .voice-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at 50% 45%, #170d2e 0%, #07070a 70%);
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 36px 24px 48px;
+      animation: fadeIn 0.25s ease;
+    }
+    .voice-overlay.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .voice-top-bar {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .voice-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
       color: var(--text-secondary);
+    }
+
+    .voice-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      text-align: center;
+    }
+
+    /* Animated Fluid Voice Sphere */
+    .voice-orb-wrap {
+      width: 190px;
+      height: 190px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .voice-orb {
+      width: 135px;
+      height: 135px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #f3e8ff 0%, #a855f7 45%, #4f46e5 85%, #1e1b4b 100%);
+      box-shadow: 0 0 60px rgba(168, 85, 247, 0.55), inset 0 0 24px rgba(255, 255, 255, 0.45);
+      transition: transform 0.12s ease, box-shadow 0.2s ease;
+      animation: orbFloat 4s ease-in-out infinite alternate;
+    }
+    .voice-orb.listening {
+      box-shadow: 0 0 85px rgba(192, 132, 252, 0.85), 0 0 130px rgba(99, 102, 241, 0.45);
+    }
+    .voice-orb.speaking {
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #38bdf8 45%, #9333ea 85%);
+      box-shadow: 0 0 95px rgba(56, 189, 248, 0.8), 0 0 140px rgba(168, 85, 247, 0.55);
+    }
+    @keyframes orbFloat {
+      0% { border-radius: 50% 48% 52% 48% / 48% 52% 48% 52%; }
+      100% { border-radius: 48% 52% 48% 52% / 52% 48% 52% 48%; }
+    }
+
+    .voice-status-text {
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .voice-caption {
+      max-width: 480px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      min-height: 24px;
+    }
+
+    .voice-controls {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .v-ctrl-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       transition: all 0.15s ease;
-      flex-shrink: 0;
     }
-    .round-icon-btn:hover {
-      background: var(--bg-surface-hover);
-      color: var(--text-primary);
+    .v-ctrl-btn:hover { background: var(--bg-hover); }
+    .v-ctrl-btn.end {
+      background: #ef4444;
+      border-color: #ef4444;
     }
-    .round-icon-btn.recording {
-      background: #e11d48;
-      color: #fff;
-    }
-    .round-icon-btn.send {
-      background: #ffffff;
-      color: #09090b;
-    }
-    .round-icon-btn.send:hover {
-      background: #e4e4e7;
-    }
+    .v-ctrl-btn.end:hover { background: #dc2626; }
 
-    /* Studio Panels (Image, Code IDE, Video) */
-    .studio-container {
-      max-width: 960px;
+    /* Studios (IDE, Image, Video) */
+    .studio-scroll {
+      max-width: 940px;
       width: 100%;
       margin: 0 auto;
       padding: 24px 16px;
       overflow-y: auto;
       flex: 1;
     }
-    .studio-card {
+    .studio-box {
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 22px;
     }
-    .studio-title {
-      font-size: 1.15rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-    .studio-desc {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-      margin-bottom: 18px;
-    }
-    .field-label {
+    .field-lbl {
       display: block;
       font-size: 0.78rem;
       font-weight: 500;
       color: var(--text-secondary);
       margin-bottom: 6px;
     }
-    .clean-textarea, .clean-select, .clean-input {
+    .std-input {
       width: 100%;
       background: var(--bg-main);
       border: 1px solid var(--border);
@@ -528,115 +632,62 @@
       font-size: 0.9rem;
       outline: none;
     }
-    .clean-textarea:focus, .clean-select:focus, .clean-input:focus {
-      border-color: var(--border-focus);
-    }
-    .two-col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 12px;
-    }
-    .primary-btn {
+    .std-input:focus { border-color: rgba(168, 85, 247, 0.55); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .cta-primary {
       margin-top: 16px;
       width: 100%;
       padding: 12px;
       border-radius: 10px;
       border: none;
       background: var(--accent);
-      color: #ffffff;
+      color: #fff;
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.15s ease;
     }
-    .primary-btn:hover { opacity: 0.92; }
-    .primary-btn:disabled { opacity: 0.5; cursor: wait; }
+    .cta-primary:disabled { opacity: 0.5; cursor: wait; }
 
-    /* Split App IDE */
-    .ide-wrap {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
+    .ide-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
     .ide-bar {
       padding: 10px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
       background: var(--bg-sidebar);
     }
-    .ide-grid {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      overflow: hidden;
-    }
-    @media (max-width: 768px) {
-      .ide-grid { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
-    }
+    .ide-split { flex: 1; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+    @media (max-width: 768px) { .ide-split { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
     .ide-editor {
-      width: 100%;
-      height: 100%;
-      background: #07070a;
-      color: #e4e4e7;
-      border: none;
-      border-right: 1px solid var(--border);
-      padding: 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.82rem;
-      line-height: 1.5;
-      resize: none;
-      outline: none;
+      width: 100%; height: 100%; background: #060609; color: #e4e4e7;
+      border: none; border-right: 1px solid var(--border); padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem; line-height: 1.5; resize: none; outline: none;
     }
-    .ide-frame {
-      width: 100%;
-      height: 100%;
-      border: none;
-      background: #ffffff;
-    }
+    .ide-frame { width: 100%; height: 100%; border: none; background: #fff; }
 
-    /* Mobile Sidebar Drawer */
-    .overlay-bg {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-      z-index: 35;
+    .drawer-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 35;
     }
     @media (max-width: 820px) {
-      .sidebar {
-        position: fixed;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        transform: translateX(-100%);
-      }
-      .sidebar.open {
-        transform: translateX(0);
-      }
-      .overlay-bg.open {
-        display: block;
-      }
-      .menu-toggle {
-        display: flex;
-      }
+      .sidebar { position: fixed; top: 0; bottom: 0; left: 0; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .drawer-backdrop.open { display: block; }
+      .menu-btn { display: flex; }
     }
   </style>
 </head>
 <body>
 
-  <div id="sidebar-overlay" class="overlay-bg" onclick="toggleSidebar(false)"></div>
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="toggleSidebar(false)"></div>
 
-  <!-- Left Navigation Sidebar -->
+  <!-- Left Sidebar -->
   <aside id="sidebar" class="sidebar">
-    <div class="brand-row">
-      <div class="brand-logo">
-        <div class="logo-mark">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <div class="sidebar-top">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
             <polyline points="2 17 12 22 22 17"></polyline>
             <polyline points="2 12 12 17 22 12"></polyline>
@@ -646,178 +697,109 @@
       </div>
     </div>
 
-    <button class="new-chat-btn" onclick="resetSession()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="12" y1="5" x2="12" y2="19"></line>
-        <line x1="5" y1="12" x2="19" y2="12"></line>
+    <button class="new-chat-btn" onclick="createNewChat()">
+      <span>New chat</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 20h9"></path>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
       </svg>
-      <span>New session</span>
     </button>
 
-    <div class="nav-section-label">Workspaces</div>
-    <div class="nav-list">
-      <button id="nav-omni" class="nav-item active" onclick="selectView('omni')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-        </svg>
+    <div class="sec-label">Studios</div>
+    <div class="nav-group">
+      <button id="nav-omni" class="nav-btn active" onclick="selectView('omni')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
         <span>Assistant</span>
       </button>
-
-      <button id="nav-code" class="nav-item" onclick="selectView('code')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="16 18 22 12 16 6"></polyline>
-          <polyline points="8 6 2 12 8 18"></polyline>
-        </svg>
+      <button id="nav-code" class="nav-btn" onclick="selectView('code')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
         <span>App Builder IDE</span>
       </button>
-
-      <button id="nav-image" class="nav-item" onclick="selectView('image')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-          <circle cx="8.5" cy="8.5" r="1.5"></circle>
-          <polyline points="21 15 16 10 5 21"></polyline>
-        </svg>
+      <button id="nav-image" class="nav-btn" onclick="selectView('image')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
         <span>Image Studio</span>
       </button>
-
-      <button id="nav-video" class="nav-item" onclick="selectView('video')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="23 7 16 12 23 17 23 7"></polygon>
-          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
-        </svg>
+      <button id="nav-video" class="nav-btn" onclick="selectView('video')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>
         <span>Video Studio</span>
       </button>
-
-      <button id="nav-research" class="nav-item" onclick="selectView('research')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="2" y1="12" x2="22" y2="12"></line>
-          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-        </svg>
+      <button id="nav-research" class="nav-btn" onclick="selectView('research')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line></svg>
         <span>Web Research</span>
       </button>
     </div>
 
-    <div class="sidebar-footer">
-      <div style="font-size: 0.75rem; color: var(--text-muted); padding: 4px 10px;">
-        VEDRA Omni-Core • Public Cloud
-      </div>
-    </div>
+    <div class="sec-label">Recent Chats</div>
+    <div id="history-list" class="history-list"></div>
   </aside>
 
   <!-- Main Workspace -->
   <div class="main-stage">
     <header class="topbar">
       <div class="topbar-left">
-        <button class="menu-toggle" onclick="toggleSidebar(true)" aria-label="Menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <button class="menu-btn" onclick="toggleSidebar(true)" aria-label="Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <line x1="3" y1="12" x2="21" y2="12"></line>
             <line x1="3" y1="18" x2="21" y2="18"></line>
           </svg>
         </button>
-        <div class="model-badge">
-          <span class="status-dot"></span>
-          <span id="header-title">VEDRA 1.0 Omni</span>
+        <div class="model-label">
+          <span class="online-dot"></span>
+          <span id="header-title">VEDRA 1.0</span>
         </div>
       </div>
-
-      <button id="voice-btn" class="icon-pill" onclick="toggleVoice()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-        </svg>
-        <span id="voice-label">Voice Off</span>
-      </button>
     </header>
 
     <!-- 1. ASSISTANT & WEB RESEARCH VIEW -->
     <section id="view-chat" class="view-panel active">
       <div id="chat-scroll" class="chat-scroll">
-        <div id="chat-container" class="chat-container">
-          <div id="welcome-screen" class="welcome-screen">
-            <h1 class="welcome-title">How can VEDRA AI help you today?</h1>
-            <p class="welcome-sub">Build full-stack web applications, generate branded 4K visuals, plan video edits, or research the web.</p>
-
-            <div class="prompt-suggestions">
-              <div class="suggestion-card" onclick="useSuggestion('code', 'Build a modern, responsive SaaS landing page with dark theme and interactive pricing in single-file HTML')">
-                <div class="suggestion-head">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
-                  <span>Build a Web Application</span>
-                </div>
-                <div class="suggestion-body">Generate complete frontend &amp; backend code with live preview</div>
-              </div>
-
-              <div class="suggestion-card" onclick="selectView('image')">
-                <div class="suggestion-head">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-                  <span>Generate 4K Visuals</span>
-                </div>
-                <div class="suggestion-body">Create studio-grade renders with VEDRA AI watermark</div>
-              </div>
-
-              <div class="suggestion-card" onclick="selectView('video')">
-                <div class="suggestion-head">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>
-                  <span>Video Editing &amp; Scripts</span>
-                </div>
-                <div class="suggestion-body">Generate cut-sheets, FFmpeg commands, and viral scripts</div>
-              </div>
-
-              <div class="suggestion-card" onclick="useSuggestion('research', 'Summarize the most important global AI and technology developments right now')">
-                <div class="suggestion-head">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line></svg>
-                  <span>Real-Time Web Research</span>
-                </div>
-                <div class="suggestion-body">Search live web sources and synthesize structured insights</div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div id="chat-container" class="chat-container"></div>
       </div>
 
-      <div class="composer-wrap">
-        <div class="composer-box">
-          <input id="chat-input" class="composer-input" type="text" placeholder="Message VEDRA AI..." autocomplete="off" />
-          <button id="mic-btn" class="round-icon-btn" onclick="toggleMic()" title="Voice input">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-              <line x1="12" y1="19" x2="12" y2="23"></line>
-              <line x1="8" y1="23" x2="16" y2="23"></line>
+      <div class="composer-area">
+        <div class="composer-pill">
+          <input id="chat-input" class="prompt-field" type="text" placeholder="Message VEDRA AI..." autocomplete="off" />
+          <button class="voice-mode-trigger" onclick="openLiveVoiceMode()" title="Start Live Voice Conversation">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="12" y1="4" x2="12" y2="20"></line>
+              <line x1="8" y1="8" x2="8" y2="16"></line>
+              <line x1="16" y1="8" x2="16" y2="16"></line>
+              <line x1="4" y1="11" x2="4" y2="13"></line>
+              <line x1="20" y1="11" x2="20" y2="13"></line>
             </svg>
           </button>
-          <button id="send-btn" class="round-icon-btn send" onclick="sendMessage()" title="Send message">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="22" y1="2" x2="11" y2="13"></line>
-              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          <button class="send-trigger" onclick="sendMessage()" title="Send">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="19" x2="12" y2="5"></line>
+              <polyline points="5 12 12 5 19 12"></polyline>
             </svg>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- 2. APP BUILDER LIVE IDE VIEW -->
+    <!-- 2. APP BUILDER LIVE IDE -->
     <section id="view-code" class="view-panel">
       <div class="ide-wrap">
         <div class="ide-bar">
-          <span style="font-size:0.82rem; font-weight:600; color:var(--text-secondary);">Live Code &amp; Preview Sandbox</span>
+          <span style="font-size:0.82rem; font-weight:600; color:var(--text-secondary);">Live Code &amp; Preview</span>
           <div style="display:flex; gap:8px;">
-            <button class="mini-action" onclick="copyIdeCode()">Copy HTML</button>
-            <button class="mini-action primary" onclick="exportZip()">Download .ZIP</button>
+            <button class="btn-sm" onclick="copyIdeCode()">Copy HTML</button>
+            <button class="btn-sm accent" onclick="exportZip()">Download .ZIP</button>
           </div>
         </div>
-        <div class="ide-grid">
+        <div class="ide-split">
           <textarea id="ide-editor" class="ide-editor" spellcheck="false" oninput="updateLiveFrame()"></textarea>
           <iframe id="ide-frame" class="ide-frame" title="Live Preview"></iframe>
         </div>
-        <div class="composer-wrap" style="border-top:1px solid var(--border);">
-          <div class="composer-box">
-            <input id="ide-input" class="composer-input" type="text" placeholder="Describe the website or app you want VEDRA AI to build..." autocomplete="off" />
-            <button id="ide-send-btn" class="round-icon-btn send" onclick="buildAppInIde()" title="Generate App">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="22" y1="2" x2="11" y2="13"></line>
-                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        <div class="composer-area" style="border-top:1px solid var(--border);">
+          <div class="composer-pill">
+            <input id="ide-input" class="prompt-field" type="text" placeholder="Describe the website or app to build..." autocomplete="off" />
+            <button id="ide-send-btn" class="send-trigger" onclick="buildAppInIde()" title="Build">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <line x1="12" y1="19" x2="12" y2="5"></line>
+                <polyline points="5 12 12 5 19 12"></polyline>
               </svg>
             </button>
           </div>
@@ -825,131 +807,261 @@
       </div>
     </section>
 
-    <!-- 3. IMAGE STUDIO VIEW -->
+    <!-- 3. IMAGE STUDIO -->
     <section id="view-image" class="view-panel">
-      <div class="studio-container">
-        <div class="studio-card">
-          <div class="studio-title">VEDRA Image Studio</div>
-          <p class="studio-desc">Generate high-resolution images stamped with your official VEDRA AI studio watermark.</p>
+      <div class="studio-scroll">
+        <div class="studio-box">
+          <h2 style="font-size:1.1rem; margin-bottom:4px;">VEDRA Image Studio</h2>
+          <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:16px;">Generate 4K images stamped with your official VEDRA AI watermark.</p>
 
-          <label class="field-label">Prompt</label>
-          <textarea id="img-prompt" class="clean-textarea" rows="3" placeholder="Describe the image you want to generate..."></textarea>
+          <label class="field-lbl">Prompt</label>
+          <textarea id="img-prompt" class="std-input" rows="3" placeholder="e.g., A cow and a playful monkey standing together in a golden meadow, photorealistic..."></textarea>
 
-          <div class="two-col">
+          <div class="grid-2">
             <div>
-              <label class="field-label">Aspect Ratio</label>
-              <select id="img-ratio" class="clean-select">
+              <label class="field-lbl">Aspect Ratio</label>
+              <select id="img-ratio" class="std-input">
                 <option value="1:1">1:1 (Square)</option>
                 <option value="16:9">16:9 (Widescreen)</option>
                 <option value="9:16">9:16 (Vertical)</option>
               </select>
             </div>
             <div>
-              <label class="field-label">Style</label>
-              <select id="img-style" class="clean-select">
+              <label class="field-lbl">Style</label>
+              <select id="img-style" class="std-input">
                 <option value="4K Photorealistic">4K Photorealistic</option>
-                <option value="3D Studio Render">3D Studio Render</option>
-                <option value="Minimalist Product Photography">Product Photography</option>
-                <option value="Cinematic Concept Art">Cinematic Concept</option>
+                <option value="3D Pixar Animation Style">3D Animation</option>
+                <option value="Cinematic Concept Art">Cinematic Art</option>
+                <option value="Minimalist Product Photography">Product Shot</option>
               </select>
             </div>
           </div>
 
-          <button id="gen-img-btn" class="primary-btn" onclick="generateStudioImage()">Generate Image</button>
+          <button id="gen-img-btn" class="cta-primary" onclick="generateStudioImage()">Generate Image</button>
           <div id="img-output" style="margin-top:20px; text-align:center;"></div>
         </div>
       </div>
     </section>
 
-    <!-- 4. VIDEO STUDIO VIEW -->
+    <!-- 4. VIDEO STUDIO -->
     <section id="view-video" class="view-panel">
-      <div class="studio-container">
-        <div class="studio-card">
-          <div class="studio-title">VEDRA Video Studio</div>
-          <p class="studio-desc">Upload a video clip or describe your concept to generate a frame-accurate edit timeline, FFmpeg commands, and script.</p>
+      <div class="studio-scroll">
+        <div class="studio-box">
+          <h2 style="font-size:1.1rem; margin-bottom:4px;">VEDRA Video Studio</h2>
+          <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:16px;">Upload a clip or describe your concept for edit timelines, FFmpeg commands, and scripts.</p>
 
-          <label class="field-label">Source Video (Optional)</label>
-          <input id="vid-file" type="file" accept="video/*" class="clean-input" style="margin-bottom:12px;" />
+          <label class="field-lbl">Source Video (Optional)</label>
+          <input id="vid-file" type="file" accept="video/*" class="std-input" style="margin-bottom:12px;" />
 
-          <label class="field-label">Editing or Production Instructions</label>
-          <textarea id="vid-prompt" class="clean-textarea" rows="3" placeholder="e.g., Create a 30-second high-retention vertical reel cut-sheet with dynamic zoom cuts and captions..."></textarea>
+          <label class="field-lbl">Instructions</label>
+          <textarea id="vid-prompt" class="std-input" rows="3" placeholder="Describe your video edit or script..."></textarea>
 
-          <button id="gen-vid-btn" class="primary-btn" onclick="generateVideoPlan()">Generate Edit Plan</button>
-          <div id="vid-output" style="margin-top:18px; white-space:pre-wrap; font-size:0.9rem; line-height:1.6; color:var(--text-primary);"></div>
+          <button id="gen-vid-btn" class="cta-primary" onclick="generateVideoPlan()">Generate Edit Plan</button>
+          <div id="vid-output" style="margin-top:18px; white-space:pre-wrap; font-size:0.9rem; line-height:1.6;"></div>
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- FULL-SCREEN CHATGPT-STYLE LIVE VOICE CONVERSATION OVERLAY -->
+  <div id="voice-overlay" class="voice-overlay">
+    <div class="voice-top-bar">
+      <div class="voice-badge">
+        <span class="online-dot"></span>
+        <span>VEDRA LIVE VOICE</span>
+      </div>
+      <span style="font-size:0.78rem; color:var(--text-muted);">Auto-saving to chat</span>
+    </div>
+
+    <div class="voice-center">
+      <div class="voice-orb-wrap">
+        <div id="voice-orb" class="voice-orb"></div>
+      </div>
+      <div id="voice-status" class="voice-status-text">Listening...</div>
+      <div id="voice-caption" class="voice-caption">Speak naturally — VEDRA AI will respond in voice.</div>
+    </div>
+
+    <div class="voice-controls">
+      <button id="mute-btn" class="v-ctrl-btn" onclick="toggleVoiceMute()" title="Mute / Unmute">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+        </svg>
+      </button>
+      <button class="v-ctrl-btn end" onclick="closeLiveVoiceMode()" title="End Voice Session">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
   </div>
 
   <audio id="tts-player" playsinline></audio>
 
   <script>
     let activeMode = "omni";
-    let chatHistory = [];
-    let voiceEnabled = false;
+    let sessions = JSON.parse(localStorage.getItem("vedra_sessions_v2") || "[]");
+    let currentSessionId = null;
 
     const STARTER_HTML = `<!DOCTYPE html>
 <html>
 <head>
 <style>
   body { margin:0; height:100vh; display:flex; align-items:center; justify-content:center;
-         background:#0b0b0f; color:#f4f4f6; font-family:system-ui,sans-serif; }
-  .box { padding:32px; border:1px solid rgba(255,255,255,0.1); border-radius:16px;
-         background:#14141b; text-align:center; max-width:380px; }
-  h2 { margin:0 0 8px; font-size:1.25rem; }
-  p { margin:0; font-size:0.88rem; color:#a1a1aa; }
+         background:#09090b; color:#f4f4f6; font-family:system-ui,sans-serif; }
+  .card { padding:30px; border:1px solid rgba(255,255,255,0.1); border-radius:14px;
+          background:#14141b; text-align:center; max-width:360px; }
+  h3 { margin:0 0 8px; }
+  p { margin:0; font-size:0.86rem; color:#a1a1aa; }
 </style>
 </head>
 <body>
-  <div class="box">
-    <h2>VEDRA Live Preview</h2>
+  <div class="card">
+    <h3>VEDRA Live Sandbox</h3>
     <p>Describe any website or app below to generate and preview it live.</p>
   </div>
 </body>
 </html>`;
 
     document.addEventListener("DOMContentLoaded", () => {
-      const editor = document.getElementById("ide-editor");
-      if (editor) {
-        editor.value = STARTER_HTML;
-        updateLiveFrame();
+      document.getElementById("ide-editor").value = STARTER_HTML;
+      updateLiveFrame();
+
+      if (sessions.length === 0) {
+        createNewChat(false);
+      } else {
+        loadSession(sessions[0].id);
       }
 
-      const chatInput = document.getElementById("chat-input");
-      if (chatInput) {
-        chatInput.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            sendMessage();
-          }
-        });
-      }
+      document.getElementById("chat-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
 
-      const ideInput = document.getElementById("ide-input");
-      if (ideInput) {
-        ideInput.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            buildAppInIde();
-          }
-        });
-      }
+      document.getElementById("ide-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          buildAppInIde();
+        }
+      });
     });
+
+    function saveSessions() {
+      localStorage.setItem("vedra_sessions_v2", JSON.stringify(sessions.slice(0, 30)));
+      renderHistorySidebar();
+    }
+
+    function getCurrentSession() {
+      return sessions.find(s => s.id === currentSessionId);
+    }
+
+    function createNewChat(switchToChat = true) {
+      const id = "chat_" + Date.now();
+      sessions.unshift({
+        id,
+        title: "New chat",
+        messages: []
+      });
+      currentSessionId = id;
+      saveSessions();
+      renderCurrentChat();
+      if (switchToChat) selectView("omni");
+    }
+
+    function loadSession(id) {
+      currentSessionId = id;
+      renderHistorySidebar();
+      renderCurrentChat();
+      selectView("omni");
+    }
+
+    function deleteSession(e, id) {
+      e.stopPropagation();
+      sessions = sessions.filter(s => s.id !== id);
+      if (sessions.length === 0) {
+        createNewChat(false);
+      } else {
+        if (currentSessionId === id) currentSessionId = sessions[0].id;
+        saveSessions();
+        renderCurrentChat();
+      }
+    }
+
+    function renderHistorySidebar() {
+      const list = document.getElementById("history-list");
+      list.innerHTML = sessions.map(s => `
+        <div class="chat-thread-item ${s.id === currentSessionId ? 'active' : ''}" onclick="loadSession('${s.id}')">
+          <span class="thread-title">${escapeHtml(s.title)}</span>
+          <button class="del-thread" onclick="deleteSession(event, '${s.id}')" title="Delete">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function renderCurrentChat() {
+      const container = document.getElementById("chat-container");
+      const session = getCurrentSession();
+      if (!session || session.messages.length === 0) {
+        container.innerHTML = `
+          <div class="welcome-box">
+            <h1>How can VEDRA AI help you today?</h1>
+            <p>Generate images directly in chat, build live web apps, or start a hands-free voice conversation.</p>
+            <div class="suggest-grid">
+              <div class="suggest-card" onclick="quickAsk('omni', 'Ek image banao jisme cow aur bandar sath me khade ho')">
+                <div class="suggest-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                  <span>Generate Direct Image</span>
+                </div>
+                <div class="suggest-sub">Create 4K visuals directly inside chat with VEDRA AI watermark</div>
+              </div>
+              <div class="suggest-card" onclick="quickAsk('code', 'Build a modern portfolio website with dark theme and contact form in HTML')">
+                <div class="suggest-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                  <span>Build Web Application</span>
+                </div>
+                <div class="suggest-sub">Architect full-stack websites with live split-screen preview</div>
+              </div>
+              <div class="suggest-card" onclick="openLiveVoiceMode()">
+                <div class="suggest-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="4" x2="12" y2="20"></line><line x1="8" y1="8" x2="8" y2="16"></line><line x1="16" y1="8" x2="16" y2="16"></line></svg>
+                  <span>Live Voice Conversation</span>
+                </div>
+                <div class="suggest-sub">Speak hands-free with VEDRA AI while chat saves automatically</div>
+              </div>
+              <div class="suggest-card" onclick="quickAsk('research', 'What are the top AI and tech breakthroughs right now?')">
+                <div class="suggest-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line></svg>
+                  <span>Live Web Research</span>
+                </div>
+                <div class="suggest-sub">Search live global intelligence and get structured insights</div>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      session.messages.forEach(m => renderMessageNode(m));
+      const scrollBox = document.getElementById("chat-scroll");
+      scrollBox.scrollTop = scrollBox.scrollHeight;
+    }
 
     function toggleSidebar(open) {
       document.getElementById("sidebar").classList.toggle("open", open);
-      document.getElementById("sidebar-overlay").classList.toggle("open", open);
+      document.getElementById("drawer-backdrop").classList.toggle("open", open);
     }
 
     function selectView(view) {
       toggleSidebar(false);
-      document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
-      const navEl = document.getElementById("nav-" + view);
-      if (navEl) navEl.classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      const nav = document.getElementById("nav-" + view);
+      if (nav) nav.classList.add("active");
 
-      document.querySelectorAll(".view-panel").forEach(el => el.classList.remove("active"));
-
+      document.querySelectorAll(".view-panel").forEach(v => v.classList.remove("active"));
       const titleEl = document.getElementById("header-title");
+
       if (view === "code") {
         document.getElementById("view-code").classList.add("active");
         titleEl.textContent = "VEDRA App Builder";
@@ -960,32 +1072,13 @@
         document.getElementById("view-video").classList.add("active");
         titleEl.textContent = "VEDRA Video Studio";
       } else {
-        activeMode = view; // 'omni' or 'research'
+        activeMode = view;
         document.getElementById("view-chat").classList.add("active");
-        titleEl.textContent = view === "research" ? "VEDRA Web Research" : "VEDRA 1.0 Omni";
-        document.getElementById("chat-input").placeholder =
-          view === "research" ? "Search and analyze the live web..." : "Message VEDRA AI...";
+        titleEl.textContent = view === "research" ? "VEDRA Web Research" : "VEDRA 1.0";
       }
     }
 
-    function toggleVoice() {
-      voiceEnabled = !voiceEnabled;
-      document.getElementById("voice-btn").classList.toggle("active", voiceEnabled);
-      document.getElementById("voice-label").textContent = voiceEnabled ? "Voice On" : "Voice Off";
-    }
-
-    function resetSession() {
-      chatHistory = [];
-      const container = document.getElementById("chat-container");
-      container.innerHTML = `
-        <div id="welcome-screen" class="welcome-screen">
-          <h1 class="welcome-title">How can VEDRA AI help you today?</h1>
-          <p class="welcome-sub">New session started. Ask anything, build an app, or generate visuals.</p>
-        </div>`;
-      toggleSidebar(false);
-    }
-
-    function useSuggestion(mode, text) {
+    function quickAsk(mode, text) {
       if (mode === "code") {
         selectView("code");
         document.getElementById("ide-input").value = text;
@@ -1007,23 +1100,23 @@
     }
 
     function formatReply(text) {
-      const segments = text.split(/(```[\s\S]*?```)/g);
-      return segments.map(seg => {
-        if (seg.startsWith("```") && seg.endsWith("```")) {
-          const lines = seg.slice(3, -3).split("\n");
+      const parts = text.split(/(```[\s\S]*?```)/g);
+      return parts.map(part => {
+        if (part.startsWith("```") && part.endsWith("```")) {
+          const lines = part.slice(3, -3).split("\n");
           const lang = (lines[0] || "code").trim();
           const code = lines.slice(1).join("\n").trim();
           const encoded = encodeURIComponent(code);
           return `
-            <div class="code-block">
-              <div class="code-header">
+            <div class="code-box">
+              <div class="code-top">
                 <span>${escapeHtml(lang)}</span>
-                <button class="mini-action" onclick="copyText('${encoded}')">Copy</button>
+                <button class="btn-sm" onclick="copyText('${encoded}')">Copy</button>
               </div>
               <pre>${escapeHtml(code)}</pre>
             </div>`;
         }
-        return `<p>${escapeHtml(seg).replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")}</p>`;
+        return `<p>${escapeHtml(part).replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")}</p>`;
       }).join("");
     }
 
@@ -1031,101 +1124,274 @@
       navigator.clipboard.writeText(decodeURIComponent(encoded));
     }
 
-    function appendMessage(role, text) {
-      const welcome = document.getElementById("welcome-screen");
+    function renderMessageNode(msg) {
+      const container = document.getElementById("chat-container");
+      const welcome = container.querySelector(".welcome-box");
       if (welcome) welcome.remove();
 
-      const container = document.getElementById("chat-container");
       const row = document.createElement("div");
-      row.className = "msg-row " + role;
+      row.className = "msg-row " + msg.role;
 
-      if (role === "user") {
-        row.innerHTML = `<div class="user-pill">${escapeHtml(text)}</div>`;
+      if (msg.role === "user") {
+        row.innerHTML = `<div class="user-bubble">${escapeHtml(msg.content)}</div>`;
       } else {
-        const htmlCode = extractHtmlCode(text);
-        let actions = "";
+        let imgHtml = "";
+        if (msg.image_url) {
+          imgHtml = `
+            <div class="generated-img-card">
+              <img src="${msg.image_url}" alt="VEDRA AI Render" />
+              <div class="img-card-bar">
+                <span>VEDRA AI Studio</span>
+                <a href="${msg.image_url}" download="${msg.image_filename || 'vedra-ai.png'}" class="btn-sm accent">Download</a>
+              </div>
+            </div>`;
+        }
+
+        const htmlCode = extractHtmlCode(msg.content);
+        let codeActions = "";
         if (htmlCode) {
           document.getElementById("ide-editor").value = htmlCode;
           updateLiveFrame();
-          actions = `
+          codeActions = `
             <div style="display:flex; gap:8px; margin-top:10px;">
-              <button class="mini-action primary" onclick="selectView('code')">Open in Live IDE</button>
-              <button class="mini-action" onclick="exportZip()">Download .ZIP</button>
+              <button class="btn-sm accent" onclick="selectView('code')">Open in Live IDE</button>
+              <button class="btn-sm" onclick="exportZip()">Download .ZIP</button>
             </div>`;
         }
+
         row.innerHTML = `
-          <div class="avatar-ai">
+          <div class="ai-avatar">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5">
               <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
               <polyline points="2 17 12 22 22 17"></polyline>
             </svg>
           </div>
-          <div class="ai-content">
-            ${formatReply(text)}
-            ${actions}
+          <div class="ai-body">
+            ${formatReply(msg.content)}
+            ${imgHtml}
+            ${codeActions}
           </div>`;
       }
-
       container.appendChild(row);
+    }
+
+    function pushMessageToSession(msgObj) {
+      const session = getCurrentSession();
+      if (!session) return;
+      if (session.messages.length === 0 && msgObj.role === "user") {
+        session.title = msgObj.content.slice(0, 34) + (msgObj.content.length > 34 ? "..." : "");
+      }
+      session.messages.push(msgObj);
+      saveSessions();
+      renderMessageNode(msgObj);
       const scrollBox = document.getElementById("chat-scroll");
       scrollBox.scrollTop = scrollBox.scrollHeight;
     }
 
-    async function sendMessage() {
+    async function sendMessage(overrideText = null, isVoiceTurn = false) {
       const input = document.getElementById("chat-input");
-      const text = input.value.trim();
-      if (!text) return;
+      const text = overrideText !== null ? overrideText.trim() : input.value.trim();
+      if (!text) return null;
+      if (overrideText === null) input.value = "";
 
-      input.value = "";
-      appendMessage("user", text);
-      chatHistory.push({ role: "user", content: text });
+      pushMessageToSession({ role: "user", content: text });
 
       const container = document.getElementById("chat-container");
-      const thinking = document.createElement("div");
-      thinking.className = "msg-row ai";
-      thinking.innerHTML = `
-        <div class="avatar-ai">
+      const loader = document.createElement("div");
+      loader.className = "msg-row ai";
+      loader.innerHTML = `
+        <div class="ai-avatar">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5">
             <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
           </svg>
         </div>
-        <div class="ai-content" style="color:var(--text-secondary);">Thinking...</div>`;
-      container.appendChild(thinking);
+        <div class="ai-body" style="color:var(--text-secondary);">Thinking...</div>`;
+      container.appendChild(loader);
+      document.getElementById("chat-scroll").scrollTop = document.getElementById("chat-scroll").scrollHeight;
 
       try {
+        const session = getCurrentSession();
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             message: text,
-            mode: activeMode,
-            history: chatHistory,
-            voice_enabled: voiceEnabled
+            mode: isVoiceTurn ? "voice" : activeMode,
+            history: session ? session.messages : [],
+            voice_enabled: isVoiceTurn
           })
         });
         const data = await res.json();
-        thinking.remove();
+        loader.remove();
 
         if (!res.ok) throw new Error(data.detail || "Server error");
 
-        appendMessage("ai", data.reply);
-        chatHistory.push({ role: "assistant", content: data.reply });
+        pushMessageToSession({
+          role: "assistant",
+          content: data.reply,
+          image_url: data.image_url || null,
+          image_filename: data.image_filename || null
+        });
 
-        if (voiceEnabled && data.audio_url) {
-          const player = document.getElementById("tts-player");
-          player.src = data.audio_url;
-          player.play().catch(() => {});
-        }
+        return data;
       } catch (err) {
-        thinking.remove();
-        appendMessage("ai", "Error: " + err.message);
+        loader.remove();
+        pushMessageToSession({ role: "assistant", content: "Error: " + err.message });
+        return null;
       }
     }
 
-    /* Live IDE Functions */
+    /* =========================================================
+       CHATGPT-STYLE FULL-SCREEN HANDS-FREE LIVE VOICE LOOP
+       ========================================================= */
+    let liveVoiceActive = false;
+    let voiceMuted = false;
+    let audioCtx = null;
+    let micStream = null;
+    let mediaRec = null;
+    let vadRaf = null;
+    let audioChunks = [];
+    let isRecordingSpeech = false;
+    let silenceStart = 0;
+
+    async function openLiveVoiceMode() {
+      liveVoiceActive = true;
+      voiceMuted = false;
+      document.getElementById("voice-overlay").classList.add("active");
+      setVoiceState("listening", "Listening...", "Speak naturally — VEDRA AI is listening.");
+
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaStreamSource(micStream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 512;
+        source.connect(analyser);
+
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+        function monitorSpeech() {
+          if (!liveVoiceActive) return;
+          analyser.getByteFrequencyData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+          const avg = sum / dataArray.length;
+
+          const player = document.getElementById("tts-player");
+          const aiSpeaking = !player.paused && !player.ended;
+
+          // Animate orb with voice volume
+          const orb = document.getElementById("voice-orb");
+          if (!aiSpeaking && !voiceMuted) {
+            const scale = 1 + Math.min(avg / 90, 0.35);
+            orb.style.transform = `scale(${scale.toFixed(2)})`;
+          }
+
+          if (!voiceMuted && !aiSpeaking) {
+            if (avg > 18) {
+              silenceStart = 0;
+              if (!isRecordingSpeech) {
+                startSegmentRecording();
+              }
+            } else if (isRecordingSpeech) {
+              if (!silenceStart) silenceStart = Date.now();
+              if (Date.now() - silenceStart > 1350) {
+                stopSegmentRecording();
+              }
+            }
+          }
+
+          vadRaf = requestAnimationFrame(monitorSpeech);
+        }
+        monitorSpeech();
+      } catch (err) {
+        setVoiceState("idle", "Microphone Blocked", "Please allow microphone permission in your browser.");
+      }
+    }
+
+    function startSegmentRecording() {
+      if (!micStream || isRecordingSpeech) return;
+      audioChunks = [];
+      mediaRec = new MediaRecorder(micStream);
+      mediaRec.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+      mediaRec.onstop = async () => {
+        if (!liveVoiceActive || audioChunks.length === 0) return;
+        const blob = new Blob(audioChunks, { type: "audio/webm" });
+        if (blob.size < 1200) return;
+
+        setVoiceState("thinking", "Thinking...", "Processing your voice...");
+        const fd = new FormData();
+        fd.append("audio", blob, "speech.webm");
+
+        try {
+          const trRes = await fetch("/api/voice-transcribe", { method: "POST", body: fd });
+          const trData = await trRes.json();
+          if (trData.text && trData.text.trim()) {
+            document.getElementById("voice-caption").textContent = `"${trData.text}"`;
+            const replyData = await sendMessage(trData.text, true);
+
+            if (replyData && replyData.audio_url && liveVoiceActive) {
+              setVoiceState("speaking", "VEDRA AI Speaking...", replyData.reply);
+              const player = document.getElementById("tts-player");
+              player.src = replyData.audio_url;
+              player.onended = () => {
+                if (liveVoiceActive) {
+                  setVoiceState("listening", "Listening...", "Your turn — speak anytime.");
+                }
+              };
+              await player.play();
+            } else if (liveVoiceActive) {
+              setVoiceState("listening", "Listening...", "Your turn — speak anytime.");
+            }
+          } else if (liveVoiceActive) {
+            setVoiceState("listening", "Listening...", "Speak naturally — VEDRA AI is listening.");
+          }
+        } catch (e) {
+          if (liveVoiceActive) setVoiceState("listening", "Listening...", "Speak naturally...");
+        }
+      };
+      mediaRec.start();
+      isRecordingSpeech = true;
+    }
+
+    function stopSegmentRecording() {
+      if (mediaRec && isRecordingSpeech) {
+        isRecordingSpeech = false;
+        silenceStart = 0;
+        mediaRec.stop();
+      }
+    }
+
+    function setVoiceState(state, title, caption) {
+      const orb = document.getElementById("voice-orb");
+      orb.className = "voice-orb " + state;
+      if (state !== "listening") orb.style.transform = "scale(1)";
+      document.getElementById("voice-status").textContent = title;
+      document.getElementById("voice-caption").textContent = caption;
+    }
+
+    function toggleVoiceMute() {
+      voiceMuted = !voiceMuted;
+      const btn = document.getElementById("mute-btn");
+      btn.style.background = voiceMuted ? "#e11d48" : "var(--bg-surface)";
+      setVoiceState(voiceMuted ? "idle" : "listening", voiceMuted ? "Muted" : "Listening...", voiceMuted ? "Tap mic to unmute" : "Speak naturally...");
+    }
+
+    function closeLiveVoiceMode() {
+      liveVoiceActive = false;
+      isRecordingSpeech = false;
+      if (vadRaf) cancelAnimationFrame(vadRaf);
+      if (mediaRec && mediaRec.state !== "inactive") mediaRec.stop();
+      if (micStream) micStream.getTracks().forEach(t => t.stop());
+      if (audioCtx) audioCtx.close().catch(() => {});
+      const player = document.getElementById("tts-player");
+      player.pause();
+      document.getElementById("voice-overlay").classList.remove("active");
+    }
+
+    /* Live IDE, Image & Video Studios */
     function updateLiveFrame() {
-      const code = document.getElementById("ide-editor").value;
-      document.getElementById("ide-frame").srcdoc = code;
+      document.getElementById("ide-frame").srcdoc = document.getElementById("ide-editor").value;
     }
 
     function copyIdeCode() {
@@ -1140,25 +1406,18 @@
       const btn = document.getElementById("ide-send-btn");
       const editor = document.getElementById("ide-editor");
       btn.disabled = true;
-      editor.value = "<!-- Generating application code... -->";
+      editor.value = "<!-- Building application... -->";
       updateLiveFrame();
 
       try {
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: prompt,
-            mode: "code",
-            history: [],
-            voice_enabled: false
-          })
+          body: JSON.stringify({ message: prompt, mode: "code", history: [], voice_enabled: false })
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Build failed");
-
-        const html = extractHtmlCode(data.reply) || data.reply;
-        editor.value = html;
+        if (!res.ok) throw new Error(data.detail || "Build error");
+        editor.value = extractHtmlCode(data.reply) || data.reply;
         updateLiveFrame();
         input.value = "";
       } catch (err) {
@@ -1174,11 +1433,7 @@
       const res = await fetch("/api/export-zip", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          project_name: "vedra-ai-app",
-          code: code,
-          filename: "index.html"
-        })
+        body: JSON.stringify({ project_name: "vedra-ai-app", code, filename: "index.html" })
       });
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -1188,7 +1443,6 @@
       a.click();
     }
 
-    /* Image Studio */
     async function generateStudioImage() {
       const prompt = document.getElementById("img-prompt").value.trim();
       if (!prompt) return;
@@ -1197,25 +1451,25 @@
       const out = document.getElementById("img-output");
       btn.disabled = true;
       btn.textContent = "Generating...";
-      out.innerHTML = `<p style="color:var(--text-secondary); font-size:0.88rem;">Rendering image and applying VEDRA AI watermark...</p>`;
+      out.innerHTML = `<p style="color:var(--text-secondary); font-size:0.88rem;">Rendering image with VEDRA AI watermark...</p>`;
 
       try {
         const res = await fetch("/api/generate-image", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            prompt: prompt,
+            prompt,
             aspect_ratio: document.getElementById("img-ratio").value,
             style: document.getElementById("img-style").value
           })
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Image generation failed");
+        if (!res.ok) throw new Error(data.detail || "Generation failed");
 
         out.innerHTML = `
-          <img src="${data.image_url}" alt="VEDRA AI Render" style="max-width:100%; max-height:460px; border-radius:12px; border:1px solid var(--border);" />
+          <img src="${data.image_url}" alt="VEDRA AI Render" style="max-width:100%; max-height:460px; border-radius:12px; border:1px solid var(--border-strong);" />
           <div style="margin-top:12px;">
-            <a href="${data.image_url}" download="${data.filename}" class="mini-action primary" style="text-decoration:none;">Download Image</a>
+            <a href="${data.image_url}" download="${data.filename}" class="btn-sm accent">Download Image</a>
           </div>`;
       } catch (err) {
         out.innerHTML = `<p style="color:#f87171; font-size:0.88rem;">${err.message}</p>`;
@@ -1225,7 +1479,6 @@
       }
     }
 
-    /* Video Studio */
     async function generateVideoPlan() {
       const instructions = document.getElementById("vid-prompt").value.trim();
       if (!instructions) return;
@@ -1251,44 +1504,6 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "Generate Edit Plan";
-      }
-    }
-
-    /* Voice Input */
-    let mediaRecorder = null;
-    let audioChunks = [];
-    let isRecording = false;
-
-    async function toggleMic() {
-      const btn = document.getElementById("mic-btn");
-      if (isRecording && mediaRecorder) {
-        mediaRecorder.stop();
-        isRecording = false;
-        btn.classList.remove("recording");
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
-        mediaRecorder.onstop = async () => {
-          stream.getTracks().forEach(t => t.stop());
-          const blob = new Blob(audioChunks, { type: "audio/webm" });
-          const fd = new FormData();
-          fd.append("audio", blob, "voice.webm");
-          const res = await fetch("/api/voice-transcribe", { method: "POST", body: fd });
-          const data = await res.json();
-          if (data.text) {
-            document.getElementById("chat-input").value = data.text;
-            sendMessage();
-          }
-        };
-        mediaRecorder.start();
-        isRecording = true;
-        btn.classList.add("recording");
-      } catch (e) {
-        alert("Microphone access is required for voice input.");
       }
     }
   </script>

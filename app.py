@@ -6,7 +6,6 @@ import zipfile
 from typing import Optional
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.responses import HTMLResponse, FileResponse, StreamingResponse, Response
-from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from dotenv import load_dotenv
@@ -33,24 +32,19 @@ app.add_middleware(
 )
 
 MEDIA_DIR = "static_media"
-ASSETS_DIR = "assets"
 os.makedirs(MEDIA_DIR, exist_ok=True)
-os.makedirs(ASSETS_DIR, exist_ok=True)
-
-app.mount("/assets", StaticFiles(directory=ASSETS_DIR), name="assets")
 
 VEDRA_SYSTEM_PROMPT = """
-You are VEDRA AI — an elite, world-class Omni-Intelligence Platform engineered to solve any task on Earth.
+You are VEDRA AI — a world-class Omni-Intelligence Assistant.
 CAPABILITIES:
-1. Full-Stack Software Architect: Build complete, production-ready websites, web apps, frontends (HTML/CSS/JS/React), backends (Python/FastAPI/Node), APIs, and databases with zero placeholders.
-2. Creative & Media Director: Generate 4K visual concepts, video editing workflows, cinematic scripts, and viral content.
-3. Deep Research & Strategy: Analyze live web intelligence, business models, finance, and academics with crystal clarity.
-4. Multilingual Mastery: Respond naturally in the exact language/style the user uses (English, Hinglish, Hindi, Gujarati, etc.).
+1. Direct Image Synthesis: You CAN generate real images directly. Never tell the user you cannot generate images or redirect them to Bing/Midjourney.
+2. Full-Stack Software Architect: Build complete, production-ready websites, web apps, frontends, and backends inside clean ```html or ```python blocks.
+3. Video & Media Director: Create frame-accurate editing cut-sheets, FFmpeg commands, and viral scripts.
+4. Multilingual Mastery: Match the user's exact language and tone (English, Hinglish, Hindi, Gujarati, etc.).
 
 RULES:
 - Never mention Gemini, Google, or underlying third-party models. You are VEDRA AI.
-- Deliver complete, high-impact, structured, and immediately usable outputs.
-- When building a website or app, provide clean, self-contained runnable code inside ```html or ```python blocks so the user can live-preview or download it immediately.
+- Keep responses structured, clear, and concise in voice mode (2–4 natural sentences when speaking).
 """
 
 class OmniChatRequest(BaseModel):
@@ -74,7 +68,7 @@ def cleanup_old_media():
         [os.path.join(MEDIA_DIR, f) for f in os.listdir(MEDIA_DIR)],
         key=os.path.getmtime
     )
-    for old_f in files[:-40]:
+    for old_f in files[:-50]:
         try:
             os.remove(old_f)
         except Exception:
@@ -85,8 +79,7 @@ def search_live_web(query: str) -> str:
         results = DDGS().text(query, max_results=4)
         if not results:
             return ""
-        snippets = [f"- {r.get('title', '')}: {r.get('body', '')}" for r in results]
-        return "\n".join(snippets)
+        return "\n".join([f"- {r.get('title', '')}: {r.get('body', '')}" for r in results])
     except Exception:
         return ""
 
@@ -98,7 +91,7 @@ def apply_vedra_watermark(image_bytes: bytes) -> bytes:
     draw = ImageDraw.Draw(overlay)
 
     badge_text = "VEDRA AI"
-    font_size = max(18, int(w * 0.024))
+    font_size = max(18, int(w * 0.023))
     try:
         font = ImageFont.truetype("arialbd.ttf", font_size)
     except Exception:
@@ -125,8 +118,8 @@ def apply_vedra_watermark(image_bytes: bytes) -> bytes:
     draw.rounded_rectangle(
         [x1, y1, x2, y2],
         radius=int(box_h * 0.45),
-        fill=(10, 6, 24, 195),
-        outline=(192, 132, 252, 235),
+        fill=(11, 11, 16, 200),
+        outline=(168, 85, 247, 235),
         width=max(2, int(w * 0.0025))
     )
 
@@ -140,7 +133,7 @@ def apply_vedra_watermark(image_bytes: bytes) -> bytes:
         (x1 + pad_x * 1.15, y1 + pad_y * 0.82),
         badge_text,
         font=font,
-        fill=(248, 250, 252, 245)
+        fill=(248, 250, 252, 248)
     )
 
     watermarked = Image.alpha_composite(img, overlay).convert("RGB")
@@ -148,20 +141,60 @@ def apply_vedra_watermark(image_bytes: bytes) -> bytes:
     watermarked.save(out_buf, format="PNG", optimize=True)
     return out_buf.getvalue()
 
+def render_image_internal(prompt: str, aspect_ratio: str = "1:1", style: str = "4K Photorealistic") -> tuple[str, str]:
+    # Translate/optimize user prompt into rich English image prompt
+    prompt_opt = client.models.generate_content(
+        model="gemini-3.5-flash-lite",
+        contents=f"Convert this user image request into a vivid, detailed English image generation prompt (max 60 words). Return ONLY the prompt text:\n{prompt}",
+        config=types.GenerateContentConfig(temperature=0.4, max_output_tokens=100)
+    )
+    clean_eng_prompt = (prompt_opt.text or prompt).strip()
+    enhanced_prompt = f"{clean_eng_prompt}, {style}, ultra-detailed, masterpiece, cinematic lighting, 8k"
+
+    result = client.models.generate_images(
+        model="imagen-3.0-generate-002",
+        prompt=enhanced_prompt,
+        config=types.GenerateImagesConfig(
+            number_of_images=1,
+            output_mime_type="image/png",
+            aspect_ratio=aspect_ratio,
+        )
+    )
+    if not result.generated_images:
+        raise RuntimeError("Visual synthesis engine returned empty output")
+
+    raw_bytes = result.generated_images[0].image.image_bytes
+    final_bytes = apply_vedra_watermark(raw_bytes)
+
+    cleanup_old_media()
+    fname = f"vedra_{int(time.time()*1000)}.png"
+    fpath = os.path.join(MEDIA_DIR, fname)
+    with open(fpath, "wb") as f:
+        f.write(final_bytes)
+
+    return f"/media/{fname}", fname
+
 async def synthesize_vedra_voice(text: str, filepath: str):
-    clean_text = re.sub(r'```[\s\S]*?```', ' Code block generated on screen. ', text)
+    clean_text = re.sub(r'```[\s\S]*?```', ' Code has been generated on screen. ', text)
     clean_text = re.sub(r'[#*`_>]', '', clean_text).strip()
-    if len(clean_text) > 450:
-        clean_text = clean_text[:450] + "..."
+    if len(clean_text) > 420:
+        clean_text = clean_text[:420] + "..."
     if not clean_text:
-        clean_text = "Task completed."
+        clean_text = "Done."
     communicate = edge_tts.Communicate(clean_text, "en-IN-PrabhatNeural", rate="+10%")
     await communicate.save(filepath)
 
+def is_image_request(msg: str) -> bool:
+    lower = msg.lower()
+    triggers = [
+        "generate image", "create image", "make an image", "draw ", "picture of",
+        "photo of", "image banao", "photo banao", "tasveer", "image generate",
+        "create a photo", "generate a photo", "ek image", "img banao"
+    ]
+    return any(t in lower for t in triggers)
+
 @app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def serve_platform():
-    if not os.path.exists("index.html"):
-        return HTMLResponse("<h1>index.html missing in repository</h1>", status_code=500)
     with open("index.html", "r", encoding="utf-8") as f:
         return HTMLResponse(content=f.read(), status_code=200)
 
@@ -182,28 +215,51 @@ async def omni_chat(req: OmniChatRequest):
     if not user_msg:
         raise HTTPException(status_code=400, detail="Empty prompt")
 
+    # Auto-detect direct image creation requests inside chat!
+    if is_image_request(user_msg):
+        try:
+            img_url, fname = render_image_internal(user_msg)
+            reply_text = "Here is your generated image stamped with VEDRA AI."
+            audio_url = None
+            if req.voice_enabled:
+                cleanup_old_media()
+                afname = f"vedra_v_{int(time.time()*1000)}.mp3"
+                afpath = os.path.join(MEDIA_DIR, afname)
+                await synthesize_vedra_voice(reply_text, afpath)
+                audio_url = f"/media/{afname}"
+
+            return {
+                "brand": "VEDRA AI",
+                "reply": reply_text,
+                "image_url": img_url,
+                "image_filename": fname,
+                "audio_url": audio_url
+            }
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Image Engine Error: {str(e)}")
+
     mode_directives = {
-        "omni": "Solve the user's request comprehensively with clarity and precision.",
+        "omni": "Solve the user's request clearly, directly, and helpfully.",
+        "voice": "MODE: LIVE VOICE CONVERSATION. Reply naturally in 2 to 3 crisp, conversational sentences without markdown tables or long lists.",
         "code": (
             "MODE: FULL-STACK APP & WEBSITE ARCHITECT. "
-            "Build complete, visually stunning, responsive, production-ready code. "
-            "If building a web app/site, provide a complete single-file HTML+CSS+JS solution in a ```html block so it can be live-previewed immediately, plus backend endpoints if requested."
+            "Provide complete, responsive, production-ready single-file HTML+CSS+JS code inside a ```html block so it renders immediately in the Live IDE."
         ),
         "video": (
             "MODE: AI VIDEO DIRECTOR & EDITOR. "
-            "Provide a complete shot-by-shot video script, visual prompts, camera angles, transitions, audio cues, and exact FFmpeg editing/trimming commands if the user wants video edits."
+            "Provide a shot-by-shot cut-sheet, transitions, FFmpeg editing commands, and viral script."
         ),
-        "research": "MODE: DEEP WEB INTELLIGENCE ANALYST. Synthesize live data into crisp executive insights."
+        "research": "MODE: DEEP WEB INTELLIGENCE ANALYST. Synthesize live web facts into crisp insights."
     }
 
     web_context = ""
     if req.mode == "research" or any(k in user_msg.lower() for k in ["latest", "news", "today", "2026", "price", "live", "current", "search"]):
         live_hits = search_live_web(user_msg)
         if live_hits:
-            web_context = f"\n[LIVE WEB INTELLIGENCE]:\n{live_hits}\n"
+            web_context = f"\n[LIVE WEB DATA]:\n{live_hits}\n"
 
     hist_lines = []
-    for item in req.history[-8:]:
+    for item in req.history[-10:]:
         role = item.get("role", "user")
         content = item.get("content", "")[:600]
         hist_lines.append(f"{role.upper()}: {content}")
@@ -212,8 +268,8 @@ async def omni_chat(req: OmniChatRequest):
     full_prompt = (
         f"{mode_directives.get(req.mode, mode_directives['omni'])}\n"
         f"{web_context}\n"
-        f"SESSION HISTORY:\n{hist_str}\n\n"
-        f"USER REQUEST: {user_msg}"
+        f"CONVERSATION HISTORY:\n{hist_str}\n\n"
+        f"USER: {user_msg}"
     )
 
     try:
@@ -231,10 +287,10 @@ async def omni_chat(req: OmniChatRequest):
         raise HTTPException(status_code=500, detail=f"VEDRA Core Error: {str(e)}")
 
     audio_url = None
-    if req.voice_enabled:
+    if req.voice_enabled or req.mode == "voice":
         try:
             cleanup_old_media()
-            fname = f"vedra_voice_{int(time.time()*1000)}.mp3"
+            fname = f"vedra_v_{int(time.time()*1000)}.mp3"
             fpath = os.path.join(MEDIA_DIR, fname)
             await synthesize_vedra_voice(reply_text, fpath)
             audio_url = f"/media/{fname}"
@@ -244,6 +300,7 @@ async def omni_chat(req: OmniChatRequest):
     return {
         "brand": "VEDRA AI",
         "reply": reply_text,
+        "image_url": None,
         "audio_url": audio_url
     }
 
@@ -252,34 +309,11 @@ async def generate_branded_image(req: ImageGenRequest):
     prompt = req.prompt.strip()
     if not prompt:
         raise HTTPException(status_code=400, detail="Image prompt required")
-
-    enhanced_prompt = f"{prompt}, {req.style}, ultra-detailed, masterpiece, 8k resolution, cinematic lighting"
-
     try:
-        result = client.models.generate_images(
-            model="imagen-3.0-generate-002",
-            prompt=enhanced_prompt,
-            config=types.GenerateImagesConfig(
-                number_of_images=1,
-                output_mime_type="image/png",
-                aspect_ratio=req.aspect_ratio,
-            )
-        )
-        if not result.generated_images:
-            raise RuntimeError("No image returned by visual engine")
-
-        raw_bytes = result.generated_images[0].image.image_bytes
-        clean_watermarked_bytes = apply_vedra_watermark(raw_bytes)
-
-        cleanup_old_media()
-        fname = f"vedra_studio_{int(time.time()*1000)}.png"
-        fpath = os.path.join(MEDIA_DIR, fname)
-        with open(fpath, "wb") as f:
-            f.write(clean_watermarked_bytes)
-
+        img_url, fname = render_image_internal(prompt, req.aspect_ratio, req.style)
         return {
             "brand": "VEDRA AI",
-            "image_url": f"/media/{fname}",
+            "image_url": img_url,
             "filename": fname
         }
     except Exception as e:
@@ -298,10 +332,10 @@ async def video_studio_upload(
 
     prompt = (
         f"MODE: VEDRA VIDEO & MOTION STUDIO.\n{file_info}"
-        f"User Video Editing / Creation Request: {instructions}\n"
+        f"User Request: {instructions}\n"
         "Provide:\n"
-        "1. Complete Edited Video Cut-Sheet & Timeline (timestamps, transitions, color grading, B-roll, captions).\n"
-        "2. Ready-to-run FFmpeg command to execute this exact cut/filter locally.\n"
+        "1. Complete Video Cut-Sheet & Timeline (timestamps, transitions, captions).\n"
+        "2. Ready-to-run FFmpeg command for this exact edit.\n"
         "3. High-retention hook & voiceover script."
     )
 
@@ -326,7 +360,7 @@ async def transcribe_voice(audio: UploadFile = File(...)):
         model="gemini-3.5-flash-lite",
         contents=[
             types.Part.from_bytes(data=audio_bytes, mime_type=mime),
-            "Transcribe the spoken audio accurately in its original language (English, Hindi, Hinglish, or Gujarati). Return ONLY the spoken text. If silent, return NOTHING."
+            "Transcribe the spoken audio accurately in its original language (English, Hindi, Hinglish, or Gujarati). Return ONLY the spoken text. If silent or noise only, return NOTHING."
         ],
         config=types.GenerateContentConfig(temperature=0.0, max_output_tokens=150)
     )
@@ -338,7 +372,7 @@ async def export_project_zip(req: PackageCodeRequest):
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.writestr(req.filename, req.code)
-        zf.writestr("README.md", f"# {req.project_name}\nGenerated by VEDRA AI • Global Omni-Intelligence Platform\n")
+        zf.writestr("README.md", f"# {req.project_name}\nGenerated by VEDRA AI\n")
     buf.seek(0)
     return StreamingResponse(
         buf,
