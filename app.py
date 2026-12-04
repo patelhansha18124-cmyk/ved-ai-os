@@ -52,6 +52,7 @@ class OmniChatRequest(BaseModel):
     mode: str = "omni"
     history: list = []
     voice_enabled: bool = False
+    needs_title: bool = False
 
 class ImageGenRequest(BaseModel):
     prompt: str
@@ -82,6 +83,18 @@ def search_live_web(query: str) -> str:
         return "\n".join([f"- {r.get('title', '')}: {r.get('body', '')}" for r in results])
     except Exception:
         return ""
+
+def generate_smart_title(user_msg: str) -> str:
+    try:
+        res = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=f"Generate a clean, professional 2-to-4 word chat title summarizing this user prompt. Return ONLY the title without quotes or punctuation:\n{user_msg}",
+            config=types.GenerateContentConfig(temperature=0.3, max_output_tokens=20)
+        )
+        title = (res.text or "").strip().strip('"\'.')
+        return title[:42] if title else user_msg[:32]
+    except Exception:
+        return user_msg[:32]
 
 def apply_vedra_watermark(image_bytes: bytes) -> bytes:
     img = Image.open(io.BytesIO(image_bytes)).convert("RGBA")
@@ -118,7 +131,7 @@ def apply_vedra_watermark(image_bytes: bytes) -> bytes:
     draw.rounded_rectangle(
         [x1, y1, x2, y2],
         radius=int(box_h * 0.45),
-        fill=(11, 11, 16, 200),
+        fill=(11, 11, 16, 205),
         outline=(168, 85, 247, 235),
         width=max(2, int(w * 0.0025))
     )
@@ -142,28 +155,43 @@ def apply_vedra_watermark(image_bytes: bytes) -> bytes:
     return out_buf.getvalue()
 
 def render_image_internal(prompt: str, aspect_ratio: str = "1:1", style: str = "4K Photorealistic") -> tuple[str, str]:
-    # Translate/optimize user prompt into rich English image prompt
     prompt_opt = client.models.generate_content(
         model="gemini-3.5-flash-lite",
-        contents=f"Convert this user image request into a vivid, detailed English image generation prompt (max 60 words). Return ONLY the prompt text:\n{prompt}",
+        contents=f"Convert this user image request into a vivid, detailed English visual generation prompt (max 60 words). Return ONLY the prompt text:\n{prompt}",
         config=types.GenerateContentConfig(temperature=0.4, max_output_tokens=100)
     )
     clean_eng_prompt = (prompt_opt.text or prompt).strip()
-    enhanced_prompt = f"{clean_eng_prompt}, {style}, ultra-detailed, masterpiece, cinematic lighting, 8k"
+    enhanced_prompt = f"Generate an image: {clean_eng_prompt}. Style: {style}, aspect ratio {aspect_ratio}, ultra-detailed, masterpiece, cinematic lighting, 8k."
 
-    result = client.models.generate_images(
-        model="imagen-3.0-generate-002",
-        prompt=enhanced_prompt,
-        config=types.GenerateImagesConfig(
-            number_of_images=1,
-            output_mime_type="image/png",
-            aspect_ratio=aspect_ratio,
-        )
-    )
-    if not result.generated_images:
-        raise RuntimeError("Visual synthesis engine returned empty output")
+    # Works directly on Gemini Developer API keys!
+    image_models = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"]
+    raw_bytes = None
+    last_err = None
 
-    raw_bytes = result.generated_images[0].image.image_bytes
+    for m_name in image_models:
+        try:
+            response = client.models.generate_content(
+                model=m_name,
+                contents=enhanced_prompt,
+                config=types.GenerateContentConfig(
+                    response_modalities=["IMAGE"],
+                    image_config=types.ImageConfig(aspect_ratio=aspect_ratio)
+                )
+            )
+            if response.candidates:
+                for part in response.candidates[0].content.parts:
+                    if part.inline_data and part.inline_data.data:
+                        raw_bytes = part.inline_data.data
+                        break
+            if raw_bytes:
+                break
+        except Exception as e:
+            last_err = e
+            continue
+
+    if not raw_bytes:
+        raise RuntimeError(f"Visual synthesis failed: {last_err}")
+
     final_bytes = apply_vedra_watermark(raw_bytes)
 
     cleanup_old_media()
@@ -189,7 +217,7 @@ def is_image_request(msg: str) -> bool:
     triggers = [
         "generate image", "create image", "make an image", "draw ", "picture of",
         "photo of", "image banao", "photo banao", "tasveer", "image generate",
-        "create a photo", "generate a photo", "ek image", "img banao"
+        "create a photo", "generate a photo", "ek image", "img banao", "generate a picture"
     ]
     return any(t in lower for t in triggers)
 
@@ -215,13 +243,14 @@ async def omni_chat(req: OmniChatRequest):
     if not user_msg:
         raise HTTPException(status_code=400, detail="Empty prompt")
 
-    # Auto-detect direct image creation requests inside chat!
+    smart_title = generate_smart_title(user_msg) if req.needs_title else None
+
     if is_image_request(user_msg):
         try:
             img_url, fname = render_image_internal(user_msg)
             reply_text = "Here is your generated image stamped with VEDRA AI."
             audio_url = None
-            if req.voice_enabled:
+            if req.voice_enabled or req.mode == "voice":
                 cleanup_old_media()
                 afname = f"vedra_v_{int(time.time()*1000)}.mp3"
                 afpath = os.path.join(MEDIA_DIR, afname)
@@ -233,7 +262,8 @@ async def omni_chat(req: OmniChatRequest):
                 "reply": reply_text,
                 "image_url": img_url,
                 "image_filename": fname,
-                "audio_url": audio_url
+                "audio_url": audio_url,
+                "chat_title": smart_title
             }
         except Exception as e:
             raise HTTPException(status_code=500, detail=f"Image Engine Error: {str(e)}")
@@ -301,7 +331,8 @@ async def omni_chat(req: OmniChatRequest):
         "brand": "VEDRA AI",
         "reply": reply_text,
         "image_url": None,
-        "audio_url": audio_url
+        "audio_url": audio_url,
+        "chat_title": smart_title
     }
 
 @app.post("/api/generate-image")

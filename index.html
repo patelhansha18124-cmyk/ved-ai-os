@@ -1188,11 +1188,14 @@
       scrollBox.scrollTop = scrollBox.scrollHeight;
     }
 
-    async function sendMessage(overrideText = null, isVoiceTurn = false) {
+   async function sendMessage(overrideText = null, isVoiceTurn = false) {
       const input = document.getElementById("chat-input");
       const text = overrideText !== null ? overrideText.trim() : input.value.trim();
       if (!text) return null;
       if (overrideText === null) input.value = "";
+
+      const session = getCurrentSession();
+      const isFirstMessage = session && session.messages.length === 0;
 
       pushMessageToSession({ role: "user", content: text });
 
@@ -1210,7 +1213,6 @@
       document.getElementById("chat-scroll").scrollTop = document.getElementById("chat-scroll").scrollHeight;
 
       try {
-        const session = getCurrentSession();
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1218,13 +1220,19 @@
             message: text,
             mode: isVoiceTurn ? "voice" : activeMode,
             history: session ? session.messages : [],
-            voice_enabled: isVoiceTurn
+            voice_enabled: isVoiceTurn,
+            needs_title: isFirstMessage
           })
         });
         const data = await res.json();
         loader.remove();
 
         if (!res.ok) throw new Error(data.detail || "Server error");
+
+        if (data.chat_title && session) {
+          session.title = data.chat_title;
+          saveSessions();
+        }
 
         pushMessageToSession({
           role: "assistant",
