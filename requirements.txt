@@ -7,3 +7,4 @@ edge-tts
 ddgs
 pytz
 pillow
+requests

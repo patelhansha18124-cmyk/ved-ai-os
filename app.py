@@ -3,6 +3,8 @@ import io
 import re
 import time
 import zipfile
+import urllib.parse
+import requests
 from typing import Optional
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.responses import HTMLResponse, FileResponse, StreamingResponse, Response
@@ -157,22 +159,20 @@ def apply_vedra_watermark(image_bytes: bytes) -> bytes:
 def render_image_internal(prompt: str, aspect_ratio: str = "1:1", style: str = "4K Photorealistic") -> tuple[str, str]:
     prompt_opt = client.models.generate_content(
         model="gemini-3.5-flash-lite",
-        contents=f"Convert this user image request into a vivid, detailed English visual generation prompt (max 60 words). Return ONLY the prompt text:\n{prompt}",
+        contents=f"Convert this user image request into a vivid, detailed English visual generation prompt (max 55 words). Return ONLY the prompt text:\n{prompt}",
         config=types.GenerateContentConfig(temperature=0.4, max_output_tokens=100)
     )
     clean_eng_prompt = (prompt_opt.text or prompt).strip()
-    enhanced_prompt = f"Generate an image: {clean_eng_prompt}. Style: {style}, aspect ratio {aspect_ratio}, ultra-detailed, masterpiece, cinematic lighting, 8k."
+    enhanced_prompt = f"{clean_eng_prompt}, {style}, ultra-detailed, masterpiece, cinematic lighting, 8k"
 
-    # Works directly on Gemini Developer API keys!
-    image_models = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"]
     raw_bytes = None
-    last_err = None
 
-    for m_name in image_models:
+    # 1. Try current Gemini native image models
+    for m_name in ["gemini-2.5-flash-image", "gemini-3-pro-image-preview"]:
         try:
             response = client.models.generate_content(
                 model=m_name,
-                contents=enhanced_prompt,
+                contents=f"Generate an image: {enhanced_prompt}",
                 config=types.GenerateContentConfig(
                     response_modalities=["IMAGE"],
                     image_config=types.ImageConfig(aspect_ratio=aspect_ratio)
@@ -185,12 +185,21 @@ def render_image_internal(prompt: str, aspect_ratio: str = "1:1", style: str = "
                         break
             if raw_bytes:
                 break
-        except Exception as e:
-            last_err = e
+        except Exception:
             continue
 
+    # 2. Automatic Flux HD fallback (works 100% free without quota/404 blocks)
     if not raw_bytes:
-        raise RuntimeError(f"Visual synthesis failed: {last_err}")
+        dims = {"1:1": (1024, 1024), "16:9": (1280, 720), "9:16": (720, 1280)}
+        w, h = dims.get(aspect_ratio, (1024, 1024))
+        encoded_prompt = urllib.parse.quote(enhanced_prompt)
+        seed = int(time.time() * 1000) % 999999
+        fallback_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?width={w}&height={h}&seed={seed}&nologo=true&model=flux"
+        resp = requests.get(fallback_url, timeout=45)
+        if resp.status_code == 200 and len(resp.content) > 2000:
+            raw_bytes = resp.content
+        else:
+            raise RuntimeError(f"Visual engine returned status {resp.status_code}")
 
     final_bytes = apply_vedra_watermark(raw_bytes)
 
